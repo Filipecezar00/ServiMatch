@@ -40,7 +40,7 @@ export async function buscar_wanted_service(wanted_service_id) {
 export async function verify_pending(offered_service_id, wanted_service_id) {
   const [resposta] = await pool.query(
     `
-    SELECT * FROM exchange_proposals WHERE status = 'pending' AND (offered_service_id=? AND wanted_service_id = ?)
+    SELECT * FROM exchange_proposals WHERE status = 'pending' AND offered_service_id = ? AND wanted_service_id <=> ? 
 `,
     [offered_service_id, wanted_service_id],
   );
