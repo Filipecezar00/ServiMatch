@@ -285,7 +285,7 @@ export function MinhasTrocas() {
           return (
             <View style={styles.cardContainer}>
               <Text style={styles.titleServiço}>Serviço oferecido: {item.servico_oferecido_titulo}</Text>
-              <Text style={styles.titleServiço}>Servico desejado: {item.servico_desejado_titulo}</Text>
+              <Text style={styles.titleServiço}>Servico desejado: {item.servico_desejado_titulo || "Não especificado" }</Text>
               <Text style={styles.usuarioTitle}>Outro participante: {item.outro_usuario_nome}</Text>
               <View style={styles.containerLocalizacao}>
                 {!item.location || item.location.trim() === "" ? (
