@@ -387,7 +387,7 @@ export function DetalhesServico() {
                 {tipo==="offered"&&(
                   <View>
                     <Text style={styles.rotuloServicos}>
-                        Serviços desejados pelo prestador: 
+                        Serviços desejados pelo prestador (opcional): 
                     </Text>
                     {loadingWantedUsuario ? (
                       <ActivityIndicator
