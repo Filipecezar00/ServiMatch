@@ -56,9 +56,6 @@ export async function criar_service(
   }
   }
 
-  if (Number(busca_wanted.user_id) !== Number(receiver_id)) {
-    throw new AppError("O serviço desejado não pertence ao destinatário", 409);
-  }
 
   const offered_pending = await verify_pending(
     offered_service_id,
