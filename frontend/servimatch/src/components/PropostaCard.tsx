@@ -127,7 +127,7 @@ export function PropostaCardRecebida({
 
         <View style={styles.informacaoServico}>  
           <Text style={styles.informacaoTexto}>Serviço desejado: </Text>
-          <Text style={styles.valorInformacao}>{servico_desejado_titulo}</Text>
+          <Text style={styles.valorInformacao}>{servico_desejado_titulo || "Não especificado"}</Text>
         </View>
         <View style={styles.informacaoServico}>
           <Text style={styles.informacaoTexto}>Serviço oferecido:</Text>
