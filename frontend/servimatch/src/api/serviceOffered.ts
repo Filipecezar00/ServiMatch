@@ -9,6 +9,7 @@ import {
   Servico,
   ServicoEditado,
 } from "../types/service";
+import axios from "axios";
 
 export async function criarServico(
   payload: CriarServico,
@@ -41,6 +42,16 @@ export async function criarServico(
     );
     return resposta_api.data;
   }catch (error: unknown) {
+    if(axios.isAxiosError(error)){
+      console.log("DETALHES DO ERRO:",{
+        message:error.message,
+        code:error.code,
+        status:error.response?.status,
+        data:error.response?.data
+      });
+    }else{
+      console.log("ERRO NÃO AXIOS:",error); 
+    }
     throw new Error(extractErrorMessage(error));
   }
 }
