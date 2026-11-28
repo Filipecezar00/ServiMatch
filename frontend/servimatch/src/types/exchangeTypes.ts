@@ -13,7 +13,7 @@ export interface Proposta {
   created_at: string;
   outro_usuario_nome: string;
   servico_oferecido_titulo: string;
-  servico_desejado_titulo: string;
+  servico_desejado_titulo: string | null;
 }
 
 export interface StatusProposta {
