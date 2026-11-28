@@ -36,15 +36,26 @@ export async function criar_service(
     }
   }
 
-  const busca_offered = await buscar_offered_service(offered_service_id);
-  const busca_wanted = await buscar_wanted_service(wanted_service_id);
+  wanted_service_id = wanted_service_id || null;
 
-  if (!busca_offered || !busca_wanted) {
+  const busca_offered = await buscar_offered_service(offered_service_id);
+
+  if (!busca_offered) {
     throw new AppError("Um dos serviços selecionados não existe", 404);
   }
   if (Number(busca_offered.user_id) !== Number(proposer_id)) {
     throw new AppError("O serviço oferecido não pertence ao proponente", 409);
   }
+  if(wanted_service_id!==null){
+  const busca_wanted = await buscar_wanted_service(wanted_service_id);
+  if(!busca_wanted){
+    throw new AppError("O serviço desejado não existe",404);
+  }
+  if(Number(busca_wanted.user_id)!== Number(receiver_id)){
+    throw new AppError("O serviço desejado não pertence ao destinatario",409)
+  }
+  }
+
   if (Number(busca_wanted.user_id) !== Number(receiver_id)) {
     throw new AppError("O serviço desejado não pertence ao destinatário", 409);
   }
