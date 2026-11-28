@@ -1,4 +1,4 @@
 export const API_CONFIG = {
-  BASE_URL: "http://192.168.15.5:4000/api",
-  TIMEOUT: 10000,
+  BASE_URL: "https://servimatch-zs3n.onrender.com",
+  TIMEOUT: 1000
 };
