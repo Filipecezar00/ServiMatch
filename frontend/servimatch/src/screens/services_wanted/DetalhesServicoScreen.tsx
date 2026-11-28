@@ -114,7 +114,8 @@ export function DetalhesServico() {
       Alert.alert("Usuário sem Permissão");
       return;
     }
-    if (!wanted_service_id) {
+
+    if(tipo==="wanted" && !wanted_service_id){
       Alert.alert("Informe o serviço desejado");
       return;
     }
