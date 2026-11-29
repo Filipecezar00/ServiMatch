@@ -8,7 +8,7 @@ export function adicionarConexao(usuarioId:number,socketId:string){
 }
 
 export function removerConexao(usuarioId:number,socketId:string){
-    const conexoes = usuariosOnline.get(usuarioId); 
+    const conexoes = usuariosOnline.get(usuarioId);
     if(!conexoes){
         return; 
     }
