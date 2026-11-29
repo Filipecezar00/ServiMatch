@@ -21,7 +21,7 @@ export const useAuthStore = create<AuthState>()(
         const socketUrl = API_CONFIG.BASE_URL.replace(/\/api\/?$/,"")
 
         const newSocket = io(socketUrl,{
-          transports:["websocket"],
+          transports:["polling","websocket"],
           auth:{token:`Bearer ${token}`},
         });
         newSocket.on("connect",()=>{
