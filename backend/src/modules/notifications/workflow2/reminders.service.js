@@ -1,5 +1,6 @@
 import { pool } from "../../../config/database.js";
 import { randomUUID } from "node:crypto";
+import { notificar_lembrete_troca } from "./notifications.service.js";
 
 export async function buscar_lembretes_pendentes(){
     const [lembretes] = await pool.query(`
@@ -102,4 +103,82 @@ export async function reservar_lembrete(lembrete) {
     ...lembrete,
     ...reservas[0],
   };
+}
+export async function processar_lembrete(lembrete) {
+  const reserva = await reservar_lembrete(lembrete);
+
+  if (!reserva) {
+    return {
+      processado: false,
+      motivo: "Reserva não pertence a esta execução.",
+    };
+  }
+
+  try {
+    await notificar_lembrete_troca(reserva);
+
+    await pool.query(
+      `
+        UPDATE exchange_reminders
+        SET status = 'sent',
+        sent_at = UTC_TIMESTAMP(),
+        last_attempt_at = UTC_TIMESTAMP(),
+        error_message = NULL
+        WHERE exchange_id = ?
+        AND user_id = ?
+        AND reminder_type = ?
+        AND reservation_token = ?
+        AND status = 'pending'
+      `,
+      [
+        reserva.exchange_id,
+        reserva.user_id,
+        reserva.reminder_type,
+        reserva.reservation_token,
+      ],
+    );
+
+    return {
+      processado: true,
+      status: "sent",
+      exchange_id: reserva.exchange_id,
+      user_id: reserva.user_id,
+    };
+  } catch (error) {
+    await pool.query(
+      `
+        UPDATE exchange_reminders
+        SET
+          status = 'failed',
+          attempts = attempts + 1,
+          last_attempt_at = UTC_TIMESTAMP(),
+          error_message = ?
+        WHERE exchange_id = ?
+          AND user_id = ?
+          AND reminder_type = ?
+          AND reservation_token = ?
+          AND status = 'pending'
+      `,
+      [
+        error.message,
+        reserva.exchange_id,
+        reserva.user_id,
+        reserva.reminder_type,
+        reserva.reservation_token,
+      ],
+    );
+
+    console.error("Falha ao processar lembrete:", {
+      exchange_id: reserva.exchange_id,
+      user_id: reserva.user_id,
+      erro: error.message,
+    });
+
+    return {
+      processado: false,
+      status: "failed",
+      exchange_id: reserva.exchange_id,
+      user_id: reserva.user_id,
+    };
+  }
 }
