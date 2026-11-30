@@ -182,3 +182,48 @@ export async function processar_lembrete(lembrete) {
     };
   }
 }
+export async function processar_lembretes() {
+  const lembretes = await buscar_lembretes_pendentes();
+
+  if (lembretes.length === 0) {
+    return {
+      encontrados: 0,
+      enviados: 0,
+      falhas: 0,
+      ignorados: 0,
+    };
+  }
+
+  let enviados = 0;
+  let falhas = 0;
+  let ignorados = 0;
+
+  for (const lembrete of lembretes) {
+    try {
+      const resultado = await processar_lembrete(lembrete);
+
+      if (resultado.status === "sent") {
+        enviados++;
+      } else if (resultado.status === "failed") {
+        falhas++;
+      } else {
+        ignorados++;
+      }
+    } catch (error) {
+      falhas++;
+
+      console.error("Erro inesperado ao processar lembrete:", {
+        exchange_id: lembrete.exchange_id,
+        user_id: lembrete.user_id,
+        erro: error.message,
+      });
+    }
+  }
+
+  return {
+    encontrados: lembretes.length,
+    enviados,
+    falhas,
+    ignorados,
+  };
+}
