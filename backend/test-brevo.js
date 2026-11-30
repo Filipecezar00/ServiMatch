@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { enviar_email } from "./src/modules/notifications/email.service.js";
+import { enviar_email } from "./src/modules/notifications/workflow1/email.service.js";
 
 async function testarBrevo() {
   try {

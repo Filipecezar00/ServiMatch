@@ -11,7 +11,7 @@ import {
   listaPropostasRecebidas_repository,
   buscar_dados_notificacao
 } from "./exchange_proposal_repository.js";
-import { notificar_proposta_recebida } from "../notifications/notifications.service.js";
+import { notificar_proposta_recebida } from "../notifications/workflow1/notifications.service.js";
 import { pool } from "../../config/database.js";
 
 export async function criar_service(
