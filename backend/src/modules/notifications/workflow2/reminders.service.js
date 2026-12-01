@@ -27,7 +27,10 @@ export async function buscar_lembretes_pendentes(){
     WHERE er.exchange_id = e.id
     AND er.user_id = u.id
     AND er.reminder_type = '24_hours'
-    AND er.status IN ('pending','sent')
+    AND(er.status= 'sent' OR (
+    er.status = 'pending'
+    AND er.updated >= DATE_SUB(NOW(),INTERVAL 15 MINUTE)
+    )
     )
     ORDER BY e.scheduled_date,u.id
     `)
