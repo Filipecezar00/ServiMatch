@@ -7,6 +7,7 @@ export const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   port: Number(process.env.DB_PORT),
+  timezone: "Z",
   ssl:{
     minVersion:"TLSv1.2",
     rejectUnauthorized:true,
