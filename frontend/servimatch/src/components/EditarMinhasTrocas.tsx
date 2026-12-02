@@ -59,15 +59,9 @@ export function EditarMinhaTroca({visible,troca,onClose}:EditarMinhaTroca){
    }
 
    const handleConfirmDate = (date:Date)=>{
-    const ano = date.getFullYear(); 
-    const mes = String(date.getMonth()+1).padStart(2,"0") 
-    const dia = String(date.getDate()).padStart(2,"0")
-    const horas = String(date.getHours()).padStart(2,"0")
-    const minutos = String(date.getMinutes()).padStart(2,"0") 
-
-    const dataFormatada = `${ano}-${mes}-${dia} ${horas}:${minutos}:00`
-
-    setScheduled_date(dataFormatada); 
+    const dataUtc = date.toISOString().slice(0, 19).replace("T", " ");
+    
+    setScheduled_date(dataUtc); 
     setDatePickerVisibility(false);    
    }
     
@@ -78,6 +72,33 @@ export function EditarMinhaTroca({visible,troca,onClose}:EditarMinhaTroca){
     },150); 
    }; 
 
+
+function converterParaDataLocal(valor: string): Date {
+  const normalizado = valor.includes("T")
+    ? valor
+    : valor.replace(" ", "T");
+
+  const dataUtc = normalizado.endsWith("Z")
+    ? normalizado
+    : `${normalizado}Z`;
+
+  return new Date(dataUtc);
+}
+
+function formatarDataLocal(valor: string): string {
+  if (!valor) return "";
+
+  const data = converterParaDataLocal(valor);
+
+  if (Number.isNaN(data.getTime())) {
+    return valor;
+  }
+
+  return data.toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
 
 
   return(
@@ -113,7 +134,7 @@ export function EditarMinhaTroca({visible,troca,onClose}:EditarMinhaTroca){
             <Pressable onPress={handleOpenDatePicker} 
             style={{borderWidth:1,borderColor:"#ccc",padding:12,marginBottom:12,borderRadius:4}}
             >   
-            <Text>{scheduled_date?`Data: ${scheduled_date}`:"Selecionar Data e horário"}</Text>
+            <Text>{scheduled_date?`Data: ${formatarDataLocal(scheduled_date)}`:"Selecionar Data e horário"}</Text>
             </Pressable>
 
 
