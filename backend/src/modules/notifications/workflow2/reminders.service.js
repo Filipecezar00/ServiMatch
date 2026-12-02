@@ -4,7 +4,7 @@ import { notificar_lembrete_troca } from "./notifications.service.js";
 
 export async function buscar_lembretes_pendentes(){
     const [lembretes] = await pool.query(`
-    SELECT 
+    SELECT
     e.id AS exchange_id,
     e.scheduled_date,
     e.location,
@@ -14,7 +14,7 @@ export async function buscar_lembretes_pendentes(){
     '24_hours' AS reminder_type
     FROM exchanges e 
     INNER JOIN exchange_proposals ep
-    ON e.proposals_id = ep.id 
+    ON e.proposal_id = ep.id 
     INNER JOIN users u 
     ON u.id IN (ep.proposer_id,ep.receiver_id)
     WHERE e.status = 'scheduled'
@@ -29,7 +29,9 @@ export async function buscar_lembretes_pendentes(){
     AND er.reminder_type = '24_hours'
     AND(er.status= 'sent' OR (
     er.status = 'pending'
-    AND er.updated >= DATE_SUB(NOW(),INTERVAL 15 MINUTE)
+    AND er.updated_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 15 MINUTE)
+    )
+    )
     )
     )
     ORDER BY e.scheduled_date,u.id
@@ -76,7 +78,8 @@ export async function reservar_lembrete(lembrete) {
       AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
       ),
       NULL,
-      sent_at,
+      sent_at
+      ),
       status = IF(
       status = 'failed'
       OR (
@@ -85,7 +88,7 @@ export async function reservar_lembrete(lembrete) {
       ),
      'pending',
       status
-     ),)
+     )
     `,
     [
       lembrete.exchange_id,
