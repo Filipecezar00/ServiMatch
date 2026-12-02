@@ -83,7 +83,13 @@ export async function update_exchange_service(
     }
   }
   if (scheduled_date !== null && scheduled_date !== undefined) {
-    const dataConvertida = new Date(scheduled_date);
+    const dataNormalizada =   typeof scheduled_date === "string" &&
+    !scheduled_date.endsWith("Z") &&
+    !/[+-]\d{2}:\d{2}$/.test(scheduled_date)
+      ? `${scheduled_date.replace(" ", "T")}Z`
+      : scheduled_date; 
+      
+    const dataConvertida = new Date(dataNormalizada);
     if (isNaN(dataConvertida.getTime())) {
       throw new AppError("Formato inválido de data", 400);
     }
