@@ -51,26 +51,41 @@ export async function reservar_lembrete(lembrete) {
       )
       VALUES (?, ?, ?, 'pending', ?)
       ON DUPLICATE KEY UPDATE
-        reservation_token = IF(
-          status = 'failed',
-          VALUES(reservation_token),
-          reservation_token
-        ),
-        error_message = IF(
-          status = 'failed',
-          NULL,
-          error_message
-        ),
-        sent_at = IF(
-          status = 'failed',
-          NULL,
-          sent_at
-        ),
-        status = IF(
-          status = 'failed',
-          'pending',
-          status
-        )
+      reservation_token = IF(
+      status = 'failed'
+      OR (
+      status = 'pending'
+      AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+      ),
+      VALUES(reservation_token),
+      reservation_token
+      ),
+      error_message = IF(
+      status = 'failed'
+      OR (
+      status = 'pending'
+      AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+      ),
+      NULL,
+      error_message
+      ),
+      sent_at = IF(
+      status = 'failed'
+      OR (
+      status = 'pending'
+      AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+      ),
+      NULL,
+      sent_at,
+      status = IF(
+      status = 'failed'
+      OR (
+      status = 'pending'
+      AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+      ),
+     'pending',
+      status
+     ),)
     `,
     [
       lembrete.exchange_id,
