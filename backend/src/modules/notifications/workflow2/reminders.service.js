@@ -223,12 +223,14 @@ export async function processar_lembretes() {
       enviados: 0,
       falhas: 0,
       ignorados: 0,
+      incertos:0,
     };
   }
 
   let enviados = 0;
   let falhas = 0;
   let ignorados = 0;
+  let incertos = 0;
 
   for (const lembrete of lembretes) {
     try {
@@ -238,7 +240,9 @@ export async function processar_lembretes() {
         enviados++;
       } else if (resultado.status === "failed") {
         falhas++;
-      } else {
+      } else if (resultado.status === "uncertain") {
+        incertos++;
+      } else{
         ignorados++;
       }
     } catch (error) {
@@ -257,5 +261,6 @@ export async function processar_lembretes() {
     enviados,
     falhas,
     ignorados,
+    incertos,
   };
 }
