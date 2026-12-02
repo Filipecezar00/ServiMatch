@@ -134,8 +134,49 @@ export async function processar_lembrete(lembrete) {
 
   try {
     await notificar_lembrete_troca(reserva);
-
-    await pool.query(
+  } catch (error) {
+    console.error("Falha no envio do lembrete:", {
+      exchange_id: reserva.exchange_id,
+      user_id: reserva.user_id,
+      erro: error.message,
+    });
+    try{
+      await pool.query(
+        `
+          UPDATE exchange_reminders
+          SET status = 'failed',
+          attempts = attempts + 1,
+          last_attempt_at = UTC_TIMESTAMP(),
+          error_message = ?
+          WHERE exchange_id = ?
+          AND user_id = ?
+          AND reminder_type = ?
+          AND reservation_token = ?
+          AND status = 'pending'
+          `,
+          [error.message,
+           reserva.exchange_id,
+           reserva.user_id,
+           reserva.reminder_type,
+           reserva.reservation_token
+          ],
+      )
+    }catch(updateError){
+      console.error("Falha ao atualizar o status do lembrete:", {
+        exchange_id: reserva.exchange_id,
+        user_id: reserva.user_id,
+        erro: updateError.message,
+      });
+    }
+    return {
+      processado: false,
+      status: "failed",
+      exchange_id: reserva.exchange_id,
+      user_id: reserva.user_id,
+    }
+  }
+  try{
+    const [resultado] = await pool.query(
       `
         UPDATE exchange_reminders
         SET status = 'sent',
@@ -148,56 +189,29 @@ export async function processar_lembrete(lembrete) {
         AND reservation_token = ?
         AND status = 'pending'
       `,
-      [
-        reserva.exchange_id,
-        reserva.user_id,
-        reserva.reminder_type,
-        reserva.reservation_token,
-      ],
-    );
-
-    return {
-      processado: true,
-      status: "sent",
-      exchange_id: reserva.exchange_id,
-      user_id: reserva.user_id,
-    };
-  } catch (error) {
-    await pool.query(
-      `
-        UPDATE exchange_reminders
-        SET
-          status = 'failed',
-          attempts = attempts + 1,
-          last_attempt_at = UTC_TIMESTAMP(),
-          error_message = ?
-        WHERE exchange_id = ?
-          AND user_id = ?
-          AND reminder_type = ?
-          AND reservation_token = ?
-          AND status = 'pending'
-      `,
-      [
-        error.message,
-        reserva.exchange_id,
-        reserva.user_id,
-        reserva.reminder_type,
-        reserva.reservation_token,
-      ],
-    );
-
-    console.error("Falha ao processar lembrete:", {
+      [reserva.exchange_id, reserva.user_id, reserva.reminder_type, reserva.reservation_token],
+  );
+  if(resultado.affectedRows !== 1){
+    throw new Error("Falha ao atualizar o status do lembrete para 'sent'.");
+  }
+  return {
+    processado: true,
+    status: "sent",
+    exchange_id: reserva.exchange_id,
+    user_id: reserva.user_id,
+  }
+  }catch(error){
+    console.error("Falha ao atualizar o status do lembrete:", {
       exchange_id: reserva.exchange_id,
       user_id: reserva.user_id,
       erro: error.message,
     });
-
-    return {
-      processado: false,
-      status: "failed",
-      exchange_id: reserva.exchange_id,
-      user_id: reserva.user_id,
-    };
+  }
+  return{
+    processado: false,
+    status:"uncertain", 
+    exchange_id: reserva.exchange_id,
+    user_id: reserva.user_id,
   }
 }
 export async function processar_lembretes() {
