@@ -20,6 +20,7 @@ import {
   ServerToClientEvents,
   SocketData,
 } from "./src/types/socket.js";
+import reminders_router from "./src/modules/notifications/workflow2/reminders.routes.js";
 import { buscarParticipantesConversa_service } from "./src/modules/conversas/conversas.service.js";
 import { authSocket } from "./src/middleware/authSocket.js";
 import {buscaUsuarioId_service,inserirMensagem_service,marcaComoLida_service} from "./src/modules/conversas/conversas.service.js"
@@ -85,7 +86,8 @@ app.use("/api/exchange-proposals", exchange_proposal_router);
 app.use("/api/exchange", exchange_router);
 app.use("/api/reviews", review_router);
 app.use("/api/profile", profile_router);
-app.use("/api/conversas",conversas_router)
+app.use("/api/conversas",conversas_router);
+app.use("/api/notifications/reminders",reminders_router);
 app.use(errorMiddleware);
 
 io.on("connection", async (socket) => {
