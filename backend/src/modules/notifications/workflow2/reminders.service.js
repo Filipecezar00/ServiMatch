@@ -33,7 +33,6 @@ export async function buscar_lembretes_pendentes(){
     )
     )
     )
-    )
     ORDER BY e.scheduled_date,u.id
     `)
     return lembretes;
