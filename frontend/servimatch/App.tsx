@@ -1,3 +1,4 @@
+import '@expo/metro-runtime';
 import { LogBox } from 'react-native';
 
 if(typeof globalThis !=="undefined" && typeof(globalThis as any).self ==="undefined"){
