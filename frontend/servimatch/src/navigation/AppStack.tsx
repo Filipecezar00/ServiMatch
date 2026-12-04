@@ -16,7 +16,7 @@ const Stack = createNativeStackNavigator<AppStackParamList>();
 
 export function AppNavigator() {
   return (
-    <Stack.Navigator initialRouteName="Home">
+    <Stack.Navigator initialRouteName="Home" screenOptions={{headerShown:false,contentStyle:{backgroundColor:'#1f2927'}}}>
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="CriarServico" component={CriarServicoScreen} />
       <Stack.Screen name="ListarMeusServicos" component={MeusServicos} />
