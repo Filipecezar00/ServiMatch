@@ -155,9 +155,10 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
 StyleSheet.create({
   scrollContent:{
   flexGrow:1,
-  justifyContent:"center",
+  justifyContent:"flex-start",
   paddingHorizontal:theme.spacing.lg,
-  paddingVertical:theme.spacing.xl
+  paddingTop:theme.spacing.xl,
+  paddingBottom:theme.spacing.xl * 2,
   }, 
   header:{
     alignItems:'center', 
