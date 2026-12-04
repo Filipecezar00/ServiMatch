@@ -76,7 +76,7 @@ export default function RegisterScreen() {
     }
   };
   return (
-  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":"height"} style={styles.keyboardContainer}>
+  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":(Platform.OS==="android"?"height":undefined)} style={styles.keyboardContainer}>
     <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <Text style={styles.brand}>ServiMatch</Text>
@@ -189,7 +189,13 @@ StyleSheet.create({
     borderRadius:theme.borderRadius.lg, 
     padding:theme.spacing.lg, 
     borderWidth:1,
-    borderColor:theme.colors.border
+    borderColor:theme.colors.border,
+    width:'100%',
+    maxWidth:Platform.OS === "web" ? 420 : "100%",
+    alignSelf:'center',
+    ...(Platform.OS === "web" && {
+      boxShadow:'0px 8px 24px rgba(0,0,0,0.2)',
+    }as any),
   }, 
   loginContainer:{
     flexDirection:"row",
