@@ -197,7 +197,13 @@ formCard:{
   borderRadius:theme.borderRadius.lg, 
   padding:theme.spacing.lg,
   borderWidth:1,
-  borderColor:theme.colors.border
+  borderColor:theme.colors.border,
+  width:'100%',
+  maxWidth:Platform.OS === "web" ? 420 : "100%",
+  alignSelf:'center',
+  ...(Platform.OS === "web" && {
+    boxShadow:'0px 0px 20px rgba(0,0,0,0.2)',
+  }),
 }, 
 fieldGroup:{
   marginBottom:theme.spacing.md,
@@ -234,7 +240,8 @@ input:{
   marginBottom:theme.spacing.md, 
   color:theme.colors.textPrimary,
   fontSize:16, 
-  flex:1
+  flex:1,
+  ...(Platform.OS === 'web' && {outlineStyle:'none' as any})
 }, 
 passwordContainer:{
 flexDirection:"row",
@@ -245,13 +252,13 @@ borderColor:theme.colors.border,
 borderRadius:theme.borderRadius.md,
 paddingHorizontal:theme.spacing.md,
 minHeight:52,
-marginBottom:theme.spacing.md
 },
 passwordInput:{
   flex:1,
   color:theme.colors.textPrimary,
   fontSize:16,
-  paddingVertical:theme.spacing.md
+  paddingVertical:theme.spacing.md,
+  ...(Platform.OS === 'web' && {outlineStyle:'none' as any})
 },
 primarybutton:{
   backgroundColor:theme.colors.primary, 

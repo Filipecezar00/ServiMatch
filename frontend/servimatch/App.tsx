@@ -30,6 +30,7 @@ export default function App() {
 const styles = StyleSheet.create({
   outercontainer:{
     flex:1,
+    backgroundColor:Platform.OS === 'web' ? '#121212' : '#1f2927',
     alignItems:'center',
     justifyContent:'center',
   },
@@ -38,8 +39,12 @@ const styles = StyleSheet.create({
     width:'100%',
     ...(Platform.OS ==='web' && {
       maxWidth:480,
-      
+      backgroundColor:'#1f2937',
+      boxShadow:'0px 0px 30px rgba(0,0,0,0.8)',
+      borderLeftWidth:1,
+      borderRightWidth:1,
+      borderColor:'#333',
+      overflow:'hidden',
     }),
-    overflow:'hidden',
   }
 })  
