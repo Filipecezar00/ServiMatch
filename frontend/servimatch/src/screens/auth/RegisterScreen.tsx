@@ -77,7 +77,7 @@ export default function RegisterScreen() {
   };
   return (
   <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":(Platform.OS==="android"?"height":undefined)} style={styles.keyboardContainer}>
-    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{flex:1,width:'100%'}}>
       <View style={styles.header}>
         <Text style={styles.brand}>ServiMatch</Text>
         <Text style={styles.title}>Crie sua Conta</Text>
@@ -155,7 +155,7 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
 StyleSheet.create({
   scrollContent:{
   flexGrow:1,
-  justifyContent:"flex-start",
+  justifyContent:"center",
   paddingHorizontal:theme.spacing.lg,
   paddingTop:theme.spacing.xl,
   paddingBottom:theme.spacing.xl * 2,
