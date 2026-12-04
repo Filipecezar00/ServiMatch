@@ -1,5 +1,5 @@
 import '@expo/metro-runtime';
-import { LogBox } from 'react-native';
+import { LogBox,View,StyleSheet,Platform } from 'react-native';
 
 if(typeof globalThis !=="undefined" && typeof(globalThis as any).self ==="undefined"){
     (globalThis as any).self = globalThis
@@ -15,9 +15,31 @@ const queryClient = new QueryClient();
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <NavigationContainer>
+      <View style={styles.outercontainer}>
+     <View style={styles.appcontainer}>
+       <NavigationContainer>
         <RootNavigator />
       </NavigationContainer>
-    </QueryClientProvider>
+       </View>
+    </View>
+  </QueryClientProvider>
   );
 }
+
+
+const styles = StyleSheet.create({
+  outercontainer:{
+    flex:1,
+    alignItems:'center',
+    justifyContent:'center',
+  },
+  appcontainer:{
+    flex:1,
+    width:'100%',
+    ...(Platform.OS ==='web' && {
+      maxWidth:480,
+      
+    }),
+    overflow:'hidden',
+  }
+})  
