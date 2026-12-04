@@ -61,7 +61,7 @@ const Profile_stack = createNativeStackNavigator<ProfileStack>();
 
 export function ServicesOfferedStack() {
   return (
-    <Stack.Navigator initialRouteName="ListarMeusServicos">
+    <Stack.Navigator initialRouteName="ListarMeusServicos" screenOptions={{headerShown:false}}>
       <Stack.Screen component={CriarServicoScreen} name="CriarServico" />
       <Stack.Screen component={MeusServicos} name="ListarMeusServicos" />
       <Stack.Screen component={EditarServico} name="EditarServico" />
@@ -72,7 +72,7 @@ export function ServicesOfferedStack() {
 
 export function ServicesWantedStack() {
   return (
-    <Stack_Wanted.Navigator initialRouteName="ListarServicosProcurados">
+    <Stack_Wanted.Navigator initialRouteName="ListarServicosProcurados" screenOptions={{headerShown:false}}>
       <Stack_Wanted.Screen
         component={CriarServicoWanted}
         name="CriarServicoProcurado"
@@ -92,7 +92,7 @@ export function ServicesWantedStack() {
 
 export function HomeScreenStack() {
   return (
-    <Stack_Home.Navigator initialRouteName="Home">
+    <Stack_Home.Navigator initialRouteName="Home" screenOptions={{headerShown:false}}>
       <Stack_Home.Screen component={HomeScreen} name="Home" />
       <Stack_Home.Screen component={DetalhesServico} name="DetalhesServico" />
       <Stack_Home.Screen component={ChatScreen} name="Chat"/>
@@ -102,7 +102,7 @@ export function HomeScreenStack() {
 
 export function ProposalsStack() {
   return (
-    <Proposal_stack.Navigator initialRouteName="MinhasPropostas">
+    <Proposal_stack.Navigator initialRouteName="MinhasPropostas" screenOptions={{headerShown:false}}>
       <Proposal_stack.Screen
         component={MinhasPropostas}
         name="MinhasPropostas"
@@ -113,7 +113,7 @@ export function ProposalsStack() {
 
 export function Exchanges_stack() {
   return (
-    <Exchange_stack.Navigator initialRouteName="MinhasTrocas">
+    <Exchange_stack.Navigator initialRouteName="MinhasTrocas"screenOptions={{headerShown:false}}>
       <Exchange_stack.Screen component={MinhasTrocas} name="MinhasTrocas" />
     </Exchange_stack.Navigator>
   );
@@ -121,7 +121,7 @@ export function Exchanges_stack() {
 
 export function Chat_Stack(){
   return(
-    <Chat_stack.Navigator initialRouteName="ListarChat">
+    <Chat_stack.Navigator initialRouteName="ListarChat" screenOptions={{headerShown:false}}>
       <Chat_stack.Screen component={ChatScreen} name="Chat"/>
       <Chat_stack.Screen component={ChatList} name="ListarChat"/>
     </Chat_stack.Navigator>
@@ -130,7 +130,7 @@ export function Chat_Stack(){
 
 export function Profile_Stack(){
   return(
-    <Profile_stack.Navigator initialRouteName="Profile">
+    <Profile_stack.Navigator initialRouteName="Profile" screenOptions={{headerShown:false}}>
       <Profile_stack.Screen component={Profile} name="Profile"/>
       <Profile_stack.Screen component={ChatScreen} name="Chat"/>
       <Profile_stack.Screen component={CriarServicoScreen} name="CriarServico"/>
