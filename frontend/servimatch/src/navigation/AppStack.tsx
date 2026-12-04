@@ -35,7 +35,7 @@ export function AppNavigator() {
       <Stack.Screen name="DetalhesServico" component={DetalhesServico} />
       <Stack.Screen name="MinhasPropostas" component={MinhasPropostas} />
       <Stack.Screen name="MinhasTrocas" component={MinhasTrocas} />
-      <Stack.Screen name="Profile" component={Profile} />
+      <Stack.Screen name="Profile" component={Profile}  options={{headerShown:false}}/>
       <Stack.Screen name="Chat" component={ChatScreen}/>
       <Stack.Screen name="ListarChat" component={ChatList}/>
     </Stack.Navigator>

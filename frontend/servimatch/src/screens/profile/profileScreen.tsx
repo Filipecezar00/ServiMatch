@@ -13,7 +13,8 @@ import {
   Modal,
   TextInput,
   StyleSheet,
-  Image
+  Image,
+  Platform
 } from "react-native";
 import {criarConversa} from "../../api/chat"
 import {editar_foto} from "../../api/profile"
@@ -186,6 +187,18 @@ export function Profile() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.header}>
+        <Pressable onPress={()=>navigation.goBack()}
+         style={[
+          styles.backButton,
+          Platform.OS === 'web' && {cursor:'pointer'} as any
+         ]}
+         >
+          <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.textPrimary}/>
+        </Pressable>
+        <Text style={styles.headerTitle}>Perfil</Text>
+        <View style={{width:40}}/>
+      </View>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View>
           <View>
@@ -384,7 +397,10 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
     }, 
     conteudo:{
       padding:theme.spacing.md, 
-      paddingBottom:theme.spacing.xl
+      paddingBottom:theme.spacing.xl,
+      width:"100%",
+      maxWidth:Platform.OS === 'web' ? 600 : "100%",
+      alignSelf:"center"
     }, 
     cartaoPerfil:{
       backgroundColor:theme.colors.surface, 
@@ -394,9 +410,28 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
       borderWidth:1, 
       borderColor:theme.colors.border,
       alignItems:"center",
-      height:220, 
-      
+      minHeight:220, 
     }, 
+    header:{
+      flexDirection:"row",
+      alignItems:"center",
+      justifyContent:"space-between",
+      paddingHorizontal:theme.spacing.md,
+      paddingVertical:theme.spacing.md,
+      borderBottomWidth:1,
+      borderBottomColor:theme.colors.border,
+      backgroundColor:theme.colors.background,
+      paddingTop:Platform.OS === 'ios' ? 50 : theme.spacing.md,
+    },
+    headerTitle:{
+      fontSize:18,
+      fontWeight:"700",
+      color:theme.colors.textPrimary,
+    },
+    backButton:{
+      padding:8,
+      marginLeft:-8,
+    },
     nomeUsuario:{
       fontSize:24,
       fontWeight:"700", 
@@ -429,16 +464,20 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
       flexDirection:"row",
       justifyContent:"center",
       gap:theme.spacing.md,
-      marginTop:theme.spacing.lg
+      marginTop:theme.spacing.lg,
+      flexWrap:"wrap",
     }, 
     btnEditar:{
       minHeight:50,
       alignItems:"center", 
+      justifyContent:"center",
       backgroundColor:theme.colors.primary,
       borderWidth:1,
       borderColor:theme.colors.surface, 
       borderRadius:theme.borderRadius.md,
       paddingHorizontal:theme.spacing.lg,
+      flex:Platform.OS === "web" ? 1 : 0,
+      maxWidth:Platform.OS === "web" ? 200 : undefined,
       paddingVertical:theme.spacing.md,
     }, 
     btnTextEditar:{
@@ -461,6 +500,8 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
       borderRadius:theme.borderRadius.md,
       paddingHorizontal:theme.spacing.lg,
       paddingVertical:theme.spacing.md,
+      flex:Platform.OS === "web" ? 1: 0,
+      maxWidth: Platform.OS === "web" ? 200 :undefined
     },
     informacoesMembro:{
       fontSize:14, 
@@ -499,6 +540,7 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
       flex:1, 
       backgroundColor:theme.colors.background,
       marginTop:theme.spacing.xl,
+      paddingTop: Platform.OS === 'ios' ? 50 : theme.spacing.xl,
       padding:theme.spacing.lg,
     }, 
     modalConteudo:{
@@ -506,7 +548,10 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
       borderRadius:theme.borderRadius.lg, 
       padding:theme.spacing.lg, 
       borderWidth:1,
-      borderColor:theme.colors.border
+      borderColor:theme.colors.border,
+      maxWidth:Platform.OS === "web" ? 500 : "100%",
+      alignSelf:'center',
+      width:"100%"
     }, 
     modalTitulo:{
       fontSize:24, 
