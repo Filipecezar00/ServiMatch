@@ -11,9 +11,9 @@ export const corsOptions:cors.CorsOptions = {
             return callback(null,true);
         }
 
-        const isVercelPreview = /^https:\/\/servimatch-.*\.vercel\.app$/.test(origin);
+        const vercel_url = /^https:\/\/servimatch-.*\.vercel\.app$/.test(origin);
 
-        if(isVercelPreview){
+        if(vercel_url){
             return callback(null,true); 
         }
         console.error(`Bloqueado pelo 'CORS' - Origem: ${origin}`);
