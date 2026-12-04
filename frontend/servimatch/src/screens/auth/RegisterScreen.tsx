@@ -76,8 +76,8 @@ export default function RegisterScreen() {
     }
   };
   return (
-  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":"height"} style={styles.keyboardContainer}>
-    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":(Platform.OS==="android"?"height":undefined)} style={styles.keyboardContainer}>
+    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{flex:1,width:'100%'}}>
       <View style={styles.header}>
         <Text style={styles.brand}>ServiMatch</Text>
         <Text style={styles.title}>Crie sua Conta</Text>
@@ -157,21 +157,21 @@ StyleSheet.create({
   flexGrow:1,
   justifyContent:"center",
   paddingHorizontal:theme.spacing.lg,
-  paddingVertical:theme.spacing.xl
+  paddingVertical:theme.spacing.md
   }, 
   header:{
     alignItems:'center', 
-    marginBottom:theme.spacing.xl
+    marginBottom:theme.spacing.md
   },
   brand:{
     fontSize:18,
     fontWeight:"700",
     color:theme.colors.primary,
-    marginBottom:theme.spacing.lg,
+    marginBottom:theme.spacing.xs,
     letterSpacing:0.5
   }, 
   title:{
-    fontSize:28,
+    fontSize:26,
     fontWeight:"700", 
     color:theme.colors.textPrimary, 
     textAlign:'center', 
@@ -186,15 +186,21 @@ StyleSheet.create({
   formCard:{
     backgroundColor:theme.colors.surface, 
     borderRadius:theme.borderRadius.lg, 
-    padding:theme.spacing.lg, 
+    padding:theme.spacing.md, 
     borderWidth:1,
-    borderColor:theme.colors.border
+    borderColor:theme.colors.border,
+    width:'100%',
+    maxWidth:Platform.OS === "web" ? 400 : "100%",
+    alignSelf:'center',
+    ...(Platform.OS === "web" && {
+      boxShadow:'0px 8px 24px rgba(0,0,0,0.2)',
+    }as any),
   }, 
   loginContainer:{
     flexDirection:"row",
     flexWrap:"wrap",
     alignItems:"center",
-    marginTop:theme.spacing.xl,
+    marginTop:theme.spacing.md,
     gap:theme.spacing.xs,
     justifyContent:'center',
   },
@@ -203,13 +209,13 @@ StyleSheet.create({
     backgroundColor:theme.colors.background
   }, 
   fieldGroup:{
-    marginBottom:theme.spacing.md
+    marginBottom:theme.spacing.sm
   }, 
   label:{
-    fontSize:14,
+    fontSize:13,
     fontWeight:"600", 
     color:theme.colors.textPrimary,
-    marginBottom:theme.spacing.sm
+    marginBottom:theme.spacing.xs
   }, 
   input:{
     backgroundColor:theme.colors.background,
@@ -218,7 +224,7 @@ StyleSheet.create({
     borderRadius:theme.borderRadius.md,
     paddingHorizontal:theme.spacing.md,
     paddingVertical:theme.spacing.md,
-    minHeight:52,
+    minHeight:46,
     color:theme.colors.textPrimary,
     fontSize:16,
     flex:1
@@ -235,13 +241,13 @@ StyleSheet.create({
     borderColor:theme.colors.border,
     borderRadius:theme.borderRadius.md,
     paddingHorizontal:theme.spacing.md,
-    minHeight:52, 
+    minHeight:46, 
     marginBottom:theme.spacing.md
   }, 
   passwordInput:{
     flex:1,
     color:theme.colors.textPrimary, 
-    fontSize:16,
+    fontSize:15,
     paddingVertical:theme.spacing.md
   },
   eyeButton:{
@@ -249,7 +255,7 @@ StyleSheet.create({
   }, 
   primarybutton:{
     backgroundColor:theme.colors.primary, 
-    minHeight:52, 
+    minHeight:46, 
     paddingHorizontal:theme.spacing.md,
     paddingVertical:theme.spacing.md, 
     borderRadius:theme.spacing.md, 

@@ -64,7 +64,7 @@ export default function LoginScreen() {
   const navigation = useNavigation<LoginScreenNavigationProp>();
   return (
     <KeyboardAvoidingView behavior={Platform.OS==="ios" ? "padding":"height"} style={styles.keyboardContainer}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{flex:1,width:'100%'}}>
      <View style={styles.header}>
        <Text style={styles.brand}>ServiMatch</Text>
        <Text style={styles.title}>Bem vindo de Volta</Text>
