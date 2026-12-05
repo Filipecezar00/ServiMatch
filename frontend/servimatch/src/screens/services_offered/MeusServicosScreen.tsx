@@ -10,7 +10,9 @@ import {
   Text,
   Pressable,
   FlatList,
-  StyleSheet
+  StyleSheet,
+  Platform,
+  useWindowDimensions
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { DrawerNavigationProp } from "@react-navigation/drawer";
@@ -23,6 +25,10 @@ import { useAppTheme } from "../../styles/theme/useAppTheme";
 export function MeusServicos() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+  const {width} = useWindowDimensions();
+  const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
+  const isDesktop = Platform.OS === "web" && width >= 768;
+
   type ListarServicosNavigationProp = CompositeNavigationProp<
     NativeStackNavigationProp<
       ServiceStackOfferedParamList,
@@ -61,13 +67,16 @@ export function MeusServicos() {
 
   return (
     <View style={styles.container}>
+      {!isDesktop && (
       <View>
         <Pressable onPress={() => navigation.openDrawer()} style={styles.menu}>
-          <MaterialCommunityIcons name="menu" size={24} />
+          <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
         </Pressable>
       </View>
+      )}
+     
       <View style={styles.containerCriarServico}>
-        <Pressable onPress={() => navigation.navigate("CriarServico")} style={styles.botaoCriar}>
+        <Pressable onPress={() => navigation.navigate("CriarServico")} style={[styles.botaoCriar,Platform.OS === "web" && {cursor:"pointer"}as any]} accessibilityRole="button" accessibilityLabel="Criar novo serviço">
           <MaterialCommunityIcons name="plus" size={18} color={theme.colors.surface}/>
           <Text style={styles.textCriarServico}>Criar novo serviço</Text>
         </Pressable>
@@ -89,6 +98,9 @@ export function MeusServicos() {
       ) : (
         <View style={styles.listacontainer}>
           <FlatList
+            key={numColumns}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
             data={servicos}
             keyExtractor={(servico) => servico.id.toString()}
             refreshing={isLoading}
@@ -104,7 +116,7 @@ export function MeusServicos() {
                   <Text style={[styles.statusAtual,item.ativo ? styles.ativo : styles.inativo]}>Status Atual: {item.ativo ? "Ativo" : "Inativo"}</Text>
                 </View>
                 <View style={styles.containerBtns}>
-                <Pressable onPress={() => handleSubmit(item.id, item.ativo)} style={styles.btnStatus} accessibilityRole="button" accessibilityLabel={item.ativo?"Desativar servico" :"Ativar servico"}>
+                <Pressable onPress={() => handleSubmit(item.id, item.ativo)} style={[styles.btnStatus,Platform.OS === 'web' && {cursor:'pointer'} as any]} accessibilityRole="button" accessibilityLabel={item.ativo?"Desativar servico" :"Ativar servico"}>
                   <Text style={styles.buttonText}>
                     {item.ativo ? "Desativar serviço" : "Ativar serviço"}
                   </Text>
@@ -113,7 +125,7 @@ export function MeusServicos() {
                   onPress={() =>
                     navigation.navigate("EditarServico", { id: item.id })
                   }
-                  style={styles.btnEditar}
+                  style={[styles.btnEditar,Platform.OS === "web" && {cursor:'pointer'} as any]}
                 >
                   <Text style={styles.buttonTextEditar}>Editar Serviço</Text>
                   <MaterialCommunityIcons name="pencil" size={18} color={theme.colors.primaryDark}/>
@@ -133,13 +145,19 @@ StyleSheet.create({
 container:{
   flex:1, 
   backgroundColor:theme.colors.background, 
-  padding:theme.spacing.lg
+  padding:theme.spacing.lg,
+  width:'100%',
+  maxWidth:1200,
+  alignSelf:'center'
 },
 listacontainer:{
   flex:1,
 },
 containerCriarServico:{
 }, 
+linhaGrid:{
+gap:theme.spacing.md
+},
 botaoCriar:{
 flexDirection:"row",
 gap:theme.spacing.xs,
@@ -196,7 +214,9 @@ cardMeusServicos:{
  borderWidth:1,
  borderColor:theme.colors.border,
  borderRadius:theme.spacing.md,
- marginBottom:theme.spacing.md
+ marginBottom:theme.spacing.md,
+ flex:1,
+ minHeight:180
 }, 
 titulo:{
 fontSize:20, 
@@ -208,7 +228,8 @@ descricao:{
 fontSize:14, 
 fontWeight:"400", 
 color:theme.colors.textSecondary,
-marginBottom:theme.spacing.sm
+marginBottom:theme.spacing.sm,
+flex:1
 }, 
 statusAtual:{
 fontWeight:"600",
@@ -256,8 +277,8 @@ minHeight:48
 containerBtns:{
   flexDirection:"row",
   alignItems:"center",
-  gap:theme.spacing.sm
-  
+  gap:theme.spacing.sm,
+  marginTop: "auto"
 }, 
 menu:{
   marginBottom:theme.spacing.xs

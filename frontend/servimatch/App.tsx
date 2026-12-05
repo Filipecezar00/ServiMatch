@@ -10,18 +10,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NavigationContainer } from "@react-navigation/native";
 import RootNavigator from "../servimatch/src/navigation/RootNavigator";
 import "react-native-gesture-handler";
+import {useAuthStore} from "./src/stores/useAuthStore";
 
 const queryClient = new QueryClient();
+
+function AppContent(){
+  const token = useAuthStore((state)=>state.token);
+  const isLoggedIn = !!token;
+
+  return(
+<View style={styles.outercontainer}>
+  <View style={[styles.appcontainer,isLoggedIn && styles.appcontainerFull]}>
+      <NavigationContainer>
+        <RootNavigator/>
+      </NavigationContainer>
+    </View>
+  </View>
+  )
+}
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <View style={styles.outercontainer}>
-     <View style={styles.appcontainer}>
-       <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-       </View>
-    </View>
+      <AppContent/>
   </QueryClientProvider>
   );
 }
@@ -45,6 +55,14 @@ const styles = StyleSheet.create({
       borderRightWidth:1,
       borderColor:'#333',
       overflow:'hidden',
+    }),
+  },
+  appcontainerFull:{
+    ...(Platform.OS ==='web' && {
+      maxWidth:'100%',
+      borderLeftWidth:0,
+      borderRightWidth:0,
+      boxShadow:'none',
     }),
   }
 })  

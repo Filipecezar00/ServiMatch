@@ -10,7 +10,9 @@ import {
   FlatList,
   Pressable,
   Alert,
-  StyleSheet
+  StyleSheet,
+  Platform,
+  useWindowDimensions
 } from "react-native";
 import {
   CompositeNavigationProp,
@@ -24,6 +26,9 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 export function ListarServicosProcurados() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+  const {width} = useWindowDimensions();
+  const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
+  const isDesktop = Platform.OS === "web" && width >= 768;
   type ListarServicosWantedNavigationProp = CompositeNavigationProp<
     NativeStackNavigationProp<
       ServiceStackWantedParamList,
@@ -61,14 +66,16 @@ export function ListarServicosProcurados() {
 
   return (
     <View style={styles.container}>
+      {!isDesktop && (
       <View>
         <Pressable onPress={() => navigation.openDrawer()} style={styles.menu}>
-          <MaterialCommunityIcons name="menu" size={24} />
+          <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
         </Pressable>
       </View>
+      )}
       <View style={styles.containerAdicionar}>
          <Pressable
-            onPress={() => navigation.navigate("CriarServicoProcurado")} style={styles.botaoAdicionar}
+            onPress={() => navigation.navigate("CriarServicoProcurado")} style={[styles.botaoAdicionar,Platform.OS === 'web' && {cursor:'pointer'} as any]} accessibilityRole="button" accessibilityLabel="Adicionar novo serviço desejado"
           >
             <MaterialCommunityIcons name="plus" size={18} color={theme.colors.surface}/>
             <Text style={styles.textCriarServico}>Adicionar novo serviço desejado</Text>
@@ -93,6 +100,9 @@ export function ListarServicosProcurados() {
       ) : (
         <View style={styles.listacontainer}>
           <FlatList
+            key={numColumns}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
             data={servicos}
             refreshing={isLoading}
             onRefresh={refetch}
@@ -111,7 +121,7 @@ export function ListarServicosProcurados() {
                   <Text style={[styles.statusAtual,item.ativo ? styles.ativo : styles.inativo]}>Status Atual: {item.ativo ? "Ativo" : "Inativo"}</Text>
                 </View>
               <View style={styles.containerBtns}>
-                <Pressable onPress={() => handleSubmit(item.id, item.ativo)} style={styles.btnStatus} accessibilityRole="button" accessibilityLabel={item.ativo?"Desativar serviço":"Ativar Serviço"}>
+                <Pressable onPress={() => handleSubmit(item.id, item.ativo)} style={[styles.btnStatus,Platform.OS === "web" && {cursor:'pointer'}as any]} accessibilityRole="button" accessibilityLabel={item.ativo?"Desativar serviço":"Ativar Serviço"}>
                   <Text style={styles.buttonText}>
                     {item.ativo ? "Desativar Serviço" : "Ativar Serviço"}
                   </Text>
@@ -141,11 +151,14 @@ const createStyles =(theme:ReturnType<typeof useAppTheme>)=>
   container:{
     flex:1,
     backgroundColor:theme.colors.background, 
-    padding:theme.spacing.lg
-  },  
+    padding:theme.spacing.lg,
+    width:'100%',
+    maxWidth:1200,
+    alignSelf:'center'
+  }, 
   listacontainer:{
     flex:1,
- }, 
+  },  
  botaoAdicionar:{
   flexDirection:"row", 
   gap:theme.spacing.xs,
@@ -173,7 +186,9 @@ cardContainer:{
   borderWidth:1, 
   borderColor:theme.colors.border,
   borderRadius:theme.borderRadius.md, 
-  marginBottom:theme.spacing.md
+  marginBottom:theme.spacing.md,
+  flex:1,
+  minHeight:200
 }, 
 titulo:{
 fontSize:20, 
@@ -185,8 +200,12 @@ descricao:{
 fontSize:14, 
 fontWeight:"400", 
 color:theme.colors.textSecondary,
-marginBottom:theme.spacing.sm
+marginBottom:theme.spacing.sm,
+flex:1
 }, 
+linhaGrid:{
+gap:theme.spacing.md
+},
 statusAtual:{
 fontWeight:"600",
 fontSize:13
