@@ -6,7 +6,9 @@ import {
   ActivityIndicator,
   FlatList,
   TextInput,
-  StyleSheet
+  StyleSheet,
+  Platform,
+  useWindowDimensions
 } from "react-native";
 import {useAppTheme} from "../styles/theme/useAppTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -22,6 +24,9 @@ import { HomeStack } from "../navigation/ServicesStack";
 export function HomeScreen() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+
+  const {width} = useWindowDimensions();
+  const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
   const {
     data: categorias,
     isLoading,
@@ -101,7 +106,11 @@ export function HomeScreen() {
 
   return (
     <FlatList
+      key={numColumns}
+      numColumns={numColumns}
+      contentContainerStyle={styles.conteudoLista}
       data={servicos}
+      columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
       keyExtractor={(item) => item?.id?.toString()}
       style={styles.listaPrincipal}
       ListEmptyComponent={() => {
@@ -205,13 +214,26 @@ borderColor:theme.colors.border,
 borderRadius:theme.borderRadius.md,
 paddingHorizontal:theme.spacing.md,
 minHeight:52,
-marginBottom:theme.spacing.lg
+marginBottom:theme.spacing.lg,
+...(Platform.OS === "web" && {
+  boxShadow:'0px 4px 12px rgba(0,0,0,0.1)',
+})
 }, 
 inputPesquisa:{
 paddingVertical:theme.spacing.md,
 color:theme.colors.textPrimary, 
 fontSize:16,
 flex:1
+},
+conteudoLista:{
+width:'100%',
+maxWidth:1200,
+alignSelf:'center',
+paddingBottom:theme.spacing.xl
+},
+linhaGrid:{
+gap:theme.spacing.md,
+paddingHorizontal:theme.spacing.lg
 },
 iconeLupa:{
 paddingLeft:theme.spacing.sm
@@ -221,7 +243,7 @@ alignItems:"center",
 marginBottom:theme.spacing.xl
 },
 title:{
-fontSize:28, 
+fontSize:32, 
 fontWeight:"700", 
 color:theme.colors.primary, 
 textAlign:'center', 
@@ -266,11 +288,13 @@ borderRadius:theme.borderRadius.lg,
 padding:theme.spacing.lg,
 borderWidth:1, 
 borderColor:theme.colors.border,
-marginHorizontal:theme.spacing.lg,
+marginHorizontal:Platform.OS === "web" ? 0 : theme.spacing.lg,
 marginBottom:theme.spacing.md, 
 flexDirection:"row", 
 alignItems:"center", 
-justifyContent:"space-between"
+justifyContent:"space-between",
+flex:1,
+minHeight:140,
 }, 
 tituloServico:{
 fontSize:16,
