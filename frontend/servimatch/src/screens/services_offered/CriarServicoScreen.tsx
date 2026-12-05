@@ -323,7 +323,7 @@ gap:theme.spacing.xs,
 }, 
 textVoltar:{
 paddingVertical:theme.spacing.xs,
-
+color:theme.colors.textPrimary
 },
 errorBox:{
   backgroundColor:theme.colors.error,
