@@ -156,15 +156,18 @@ if(!roomId){
 
 
 return (
-<KeyboardAvoidingView behavior={Platform.OS ==="ios"? 'padding':"height"} style={{flex:1}} keyboardVerticalOffset={Platform.OS === "ios"?90:0} >
+<View style={styles.webContainer}>
+<KeyboardAvoidingView behavior={Platform.OS ==="ios"? 'padding':(Platform.OS==="android"?"height":undefined)} style={{flex:1}} keyboardVerticalOffset={Platform.OS === "ios"?90:0}>
     <View style={styles.headerChat}>
         <Pressable onPress={()=>navigation.goBack()}
-        style={styles.backButton}
+        style={[styles.backButton,
+            Platform.OS === 'web' && {cursor:'pointer'} as any
+        ]}
         >
-         <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.textPrimary}/>   
+        <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.textPrimary}/>
+        </Pressable>
          <Text style={styles.headerTitleChat}>Conversa</Text>
          <View style={{width:40}}/>
-        </Pressable>
     </View>
     <FlatList
     data={mensagens?.data||[]}
@@ -192,7 +195,7 @@ return (
     })}
     />
     <View style={styles.containerEnvio}>
-    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={styles.campoMensagem} multiline/>
+    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={[styles.campoMensagem, Platform.OS==='web'&& {outlineStyle:'none'} as any]} multiline/>
     <Pressable onPress={handleEnviarMensagem} disabled={!isMensagens.trim()} style={({pressed})=>[
         styles.btnEnviar, 
         pressed && styles.btnEnviarPressionado, 
@@ -200,6 +203,7 @@ return (
     ]}><Text style={styles.textBtnEnviar}>Enviar</Text></Pressable>
     </View>
   </KeyboardAvoidingView>
+  </View>
 )
 }
 const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
@@ -214,6 +218,18 @@ paddingHorizontal:theme.spacing.md,
 paddingVertical:theme.spacing.sm,
 borderRadius:theme.borderRadius.lg,
 marginVertical:theme.spacing.xs
+},
+webContainer:{
+flex:1,
+width:'100%',
+maxWidth:900,
+alignSelf:'center',
+backgroundColor:theme.colors.background,
+...(Platform.OS === 'web' && {
+    borderLeftWidth:1,
+    borderRightWidth:1,
+    borderColor:theme.colors.border,
+})
 },
 headerChat:{
 flexDirection:"row",
@@ -327,5 +343,4 @@ headerTitleChat:{
     fontWeight:'700',
     color:theme.colors.textPrimary,
 }
-
 })
