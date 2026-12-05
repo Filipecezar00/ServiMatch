@@ -4,7 +4,7 @@ import {
   DrawerItemList,
   DrawerContentComponentProps,
 } from "@react-navigation/drawer";
-import { Pressable, Text, View, Image,StyleSheet } from "react-native";
+import { Pressable, Text, View, Image,StyleSheet, Platform,useWindowDimensions } from "react-native";
 import { useAuthStore } from "../stores/useAuthStore";
 import {
   ServicesOfferedStack,
@@ -57,6 +57,7 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
     });
   }
 
+  const webCursor = Platform.OS === "web" ? { cursor: "pointer" } as any: {};
   return (
     <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerContent}>
       <View>
@@ -129,6 +130,9 @@ export function CustomDrawerContent(props: DrawerContentComponentProps) {
 
 export function AppDrawer() {
   const theme = useAppTheme(); 
+  const {width} = useWindowDimensions();
+  const isDesktop = Platform.OS === "web" && width >= 768;
+  const drawerType = isDesktop ? "permanent" : "slide";
   return (
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
@@ -137,11 +141,20 @@ export function AppDrawer() {
         drawerInactiveTintColor:theme.colors.textSecondary,
         drawerStyle:{
           backgroundColor:theme.colors.background,
+          width:isDesktop ? 280 : undefined,
+          borderRightWidth:isDesktop ? 1 : 0,
+          borderRightColor:theme.colors.border
         },
         drawerLabelStyle:{
-          color:theme.colors.textPrimary
+          color:theme.colors.textPrimary,
+          fontSize:15,
         },
-        drawerType: "slide",
+        drawerItemStyle:{
+          borderRadius:8,
+          marginHorizontal:8,
+          marginVertical:4,
+        },
+        drawerType: drawerType,
       }}
     >
       <Drawer.Screen
