@@ -162,6 +162,8 @@ return (
         style={styles.backButton}
         >
          <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.textPrimary}/>   
+         <Text style={styles.headerTitleChat}>Conversa</Text>
+         <View style={{width:40}}/>
         </Pressable>
     </View>
     <FlatList
@@ -320,5 +322,10 @@ textoEstado:{
     fontSize:15,
     textAlign:"center"
 },
+headerTitleChat:{
+    fontSize:18,
+    fontWeight:'700',
+    color:theme.colors.textPrimary,
+}
 
 })
