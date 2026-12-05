@@ -14,8 +14,9 @@ import {
   TextInput
 } from "react-native";
 import { Mensagens,HistoricoMensagens,MensagemLidaPayload } from "../../types/chat";
-import { useRoute } from "@react-navigation/native";
+import { useRoute,useNavigation } from "@react-navigation/native";
 import { useAppTheme } from "../../styles/theme/useAppTheme"; 
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 export function ChatScreen(){
 const theme = useAppTheme();
 const styles = createStyles(theme);
@@ -23,6 +24,7 @@ const socket = useAuthStore((state)=>state.socket);
 const [isMensagens,setIsMensagens] = useState(""); 
 const usuario = useAuthStore((state)=>state.usuario)
 
+const navigation = useNavigation(); 
 const queryClient= useQueryClient();
 const route = useRoute<any>();
 const conversa_id = route.params?.conversa_id
@@ -155,6 +157,13 @@ if(!roomId){
 
 return (
 <KeyboardAvoidingView behavior={Platform.OS ==="ios"? 'padding':"height"} style={{flex:1}} keyboardVerticalOffset={Platform.OS === "ios"?90:0} >
+    <View style={styles.headerChat}>
+        <Pressable onPress={()=>navigation.goBack()}
+        style={styles.backButton}
+        >
+         <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.textPrimary}/>   
+        </Pressable>
+    </View>
     <FlatList
     data={mensagens?.data||[]}
     inverted
@@ -203,6 +212,21 @@ paddingHorizontal:theme.spacing.md,
 paddingVertical:theme.spacing.sm,
 borderRadius:theme.borderRadius.lg,
 marginVertical:theme.spacing.xs
+},
+headerChat:{
+flexDirection:"row",
+alignItems:'center',
+justifyContent:'space-between',
+paddingHorizontal:theme.spacing.md,
+paddingVertical:theme.spacing.md,
+borderBottomWidth:1,
+borderBottomColor:theme.colors.surface,
+backgroundColor:theme.colors.surface,
+paddingTop:Platform.OS === "ios" ? 50 : theme.spacing.md
+},
+backButton:{
+padding:8,
+marginLeft:-8
 },
 minhaMensagem:{
 alignSelf:"flex-end", 

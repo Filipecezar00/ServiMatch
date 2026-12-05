@@ -1,9 +1,11 @@
-import { View,Text,FlatList, Pressable, ActivityIndicator,StyleSheet } from "react-native";
+import { View,Text,FlatList, Pressable, ActivityIndicator,StyleSheet,Platform } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import {listarConversas} from "../../api/chat"
 import { useNavigation } from "@react-navigation/native";
 import {Conversas} from "../../types/chat"
 import { useAppTheme } from "../../styles/theme/useAppTheme";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export function ChatList(){
     const theme = useAppTheme();
@@ -12,7 +14,7 @@ export function ChatList(){
         queryKey:["listaConversas"],
         queryFn:listarConversas
     })
-    const navigation = useNavigation<any>(); 
+    const navigation = useNavigation<DrawerNavigationProp<any>>(); 
 
 
     function formatarData(data:string){
@@ -45,7 +47,13 @@ export function ChatList(){
 
     return (
         <View style={styles.container}>
-         
+         {Platform.OS !=='web' && (
+            <View style={styles.containerMenu}>
+                <Pressable onPress={()=>navigation.openDrawer()} style={styles.menu}>
+                    <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
+                </Pressable>
+            </View>
+         )}
         {conversas?.length===0?(
             <View style={[styles.container,styles.estadoVazio]}>
                 <Text style={styles.textoEstadoVazio}>Nenhuma conversa por enquanto</Text>
@@ -80,8 +88,18 @@ const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
 StyleSheet.create({
 container:{
 flex:1, 
-backgroundColor:theme.colors.background
+backgroundColor:theme.colors.background,
+width:'100%',
+maxWidth:800,
+alignSelf:'center'
 }, 
+containerMenu:{
+paddingHorizontal:theme.spacing.lg,
+paddingTop:theme.spacing.lg
+},
+menu:{
+padding:4
+},
 header:{
 paddingHorizontal:theme.spacing.lg,
 paddingTop:theme.spacing.lg,
@@ -160,10 +178,11 @@ borderWidth:1,
 borderRadius:theme.borderRadius.sm,
 borderColor:theme.colors.border,
 alignSelf:"flex-start", 
-marginTop:theme.spacing.sm
+marginTop:theme.spacing.sm,
+paddingHorizontal:4
 }, 
 textoDesde:{
-fontSize:14,
+fontSize:12,
 color:theme.colors.surface, 
 marginHorizontal:theme.spacing.xs
 },
