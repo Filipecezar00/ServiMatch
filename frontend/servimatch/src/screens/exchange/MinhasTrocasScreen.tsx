@@ -1,4 +1,4 @@
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -16,7 +16,9 @@ import {
   FlatList,
   Pressable,
   Alert,
-  StyleSheet
+  StyleSheet,
+  Platform,
+  useWindowDimensions
 } from "react-native";
 import { useAppTheme } from "../../styles/theme/useAppTheme";
 import { EditarMinhaTroca } from "../../components/EditarMinhasTrocas";
@@ -24,6 +26,7 @@ import { Troca } from "../../types/exchangeTypes";
 import { AvaliarTroca } from "../../components/AvaliarTroca";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthStore } from "../../stores/useAuthStore";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
 type StatusTroca = Troca["status"]
 const statusTroca:Record<StatusTroca,{label:string; backgroundColor:string; color:string;}> = {
     scheduled:{
@@ -55,6 +58,12 @@ const statusTroca:Record<StatusTroca,{label:string; backgroundColor:string; colo
 export function MinhasTrocas() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+
+  const {width} = useWindowDimensions(); 
+  const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1; 
+  const isDesktop = Platform.OS === 'web' && width >= 768;
+  const navigation = useNavigation<DrawerNavigationProp<any>>(); 
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isTrocaSelecionada, setIsTrocaSelecionada] = useState<Troca | null>(
     null,
@@ -242,6 +251,13 @@ export function MinhasTrocas() {
 
   return (
     <View style={styles.container}>
+      {!isDesktop &&(
+        <View style={styles.containerMenu}>
+          <Pressable onPress={()=>navigation.openDrawer()} style={styles.menu}>
+          <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.header}>
         <Text style={styles.title}>Historico de Trocas</Text>
         <Text style={styles.subTitle}>Todas trocas que você faz fica aqui!</Text>
@@ -257,6 +273,9 @@ export function MinhasTrocas() {
       )}
 
       <FlatList
+        key={numColumns}
+        numColumns={numColumns}
+        columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
         data={trocas}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listaContainer}
@@ -441,13 +460,21 @@ const createStyles = ( theme:ReturnType<typeof useAppTheme>)=>
   listaContainer:{
     paddingBottom:theme.spacing.xl
   }, 
+  containerMenu:{
+    alignItems:'flex-start',
+    marginBottom:theme.spacing.sm,
+  }, 
+  linhaGrid:{
+    gap:theme.spacing.md
+  }, 
   cardContainer:{
     backgroundColor:theme.colors.surface, 
     borderWidth:1, 
     borderColor:theme.colors.border, 
     borderRadius:theme.borderRadius.md, 
     padding:theme.spacing.md, 
-    marginBottom:theme.spacing.md
+    marginBottom:theme.spacing.md,
+    flex:1
   }, 
   titleServiço:{
     fontSize:16, 
@@ -539,6 +566,9 @@ containerBtns:{
   marginVertical:theme.spacing.xs, 
   gap:theme.spacing.lg, 
   marginTop:theme.spacing.md
+},
+menu:{
+  padding:4
 },
 btnRefetch:{
 marginBottom:theme.spacing.lg,

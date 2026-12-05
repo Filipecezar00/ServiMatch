@@ -14,7 +14,8 @@ import {
   StyleSheet, 
   KeyboardAvoidingView, 
   Platform,
-  Image
+  Image,
+  useWindowDimensions
 } from "react-native";
 import { useAppTheme } from "../../styles/theme/useAppTheme";
 import { obterServicoWantedId,listarServicosWantedPorUsuario } from "../../api/serviceWanted";
@@ -31,6 +32,8 @@ import {profile_informations} from "../../api/profile"
 export function DetalhesServico() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+  const {width} = useWindowDimensions()
+  const isDesktop = Platform.OS === 'web' && width >= 768;
   const route = useRoute();
   type NavigationProps = NativeStackNavigationProp<AppStackParamList>;
   const navigation = useNavigation<NavigationProps>();
@@ -184,6 +187,7 @@ export function DetalhesServico() {
   )
 
   return (
+    <View style={styles.webWrapper}>
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
       
@@ -216,13 +220,13 @@ export function DetalhesServico() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{gap:theme.spacing.md}}
-        snapToInterval={280+theme.spacing.md}
+        snapToInterval={isDesktop ? 420 + theme.spacing.md: 280 + theme.spacing.md}
         decelerationRate="fast"
         onMomentumScrollEnd={(event)=>{
           const deslocamento = event.nativeEvent.contentOffset.x; 
-
+          const itemWidth = isDesktop ? 420 :280;
           const indice = Math.round(
-            deslocamento/(280+theme.spacing.md)
+            deslocamento/(itemWidth+theme.spacing.md)
           ); 
           setImagemAtual(indice)
         }}
@@ -294,11 +298,11 @@ export function DetalhesServico() {
 
   {Number(usuarioId)!= Number(detalhes?.user_id)?(
     <View style={styles.acoesPrestador}>
-      <Pressable onPress={() => setModalVisual(true)} style={styles.btnProporTroca}>
+      <Pressable onPress={() => setModalVisual(true)} style={[styles.btnProporTroca,Platform.OS === 'web' && {cursor:'pointer'} as any]}>
         <Text style={styles.textTroca}>Propor troca</Text>
       </Pressable>
 
-      <Pressable onPress={handleCriarConversa} disabled={loadingChat} style={styles.btnConversar}>
+      <Pressable onPress={handleCriarConversa} disabled={loadingChat} style={[styles.btnConversar,Platform.OS === 'web' && {cursor:'pointer'} as any]}>
          {loadingChat?(
           <ActivityIndicator size="small" />
          ):(
@@ -316,9 +320,9 @@ export function DetalhesServico() {
        visible={modalVisual}
        onRequestClose={() => setModalVisual(false)}
        transparent
-       animationType="slide"
+       animationType="fade"
       >
-  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":"height"} style={styles.container}>
+  <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding":(Platform.OS==="android" ? "height" : undefined)} style={styles.modalContainerWrapper}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
 
@@ -335,7 +339,7 @@ export function DetalhesServico() {
               accessibilityRole="button"
               accessibilityLabel="Fechar Modal"
               hitSlop={8}
-              style={styles.botaoFecharModal}
+              style={[styles.botaoFecharModal,Platform.OS === 'web' && {cursor:'pointer'}as any]}
               >
               <MaterialCommunityIcons name="close" size={24} color={theme.colors.textPrimary}/>
           </Pressable>
@@ -378,10 +382,9 @@ export function DetalhesServico() {
                   placeholder="Explique os detalhes da sua proposta"
                   placeholderTextColor={theme.colors.textPrimary}
                   onChangeText={setMensagem}
-                  multiline
                   textAlignVertical="top"
                   maxLength={500}
-                  style={styles.inputMensagem}
+                  style={[styles.inputMensagem,Platform.OS === 'web' && {outlineStyle:'none',textAlign:'left'}as any]}
                 />
 
                 {tipo==="offered"&&(
@@ -442,13 +445,16 @@ export function DetalhesServico() {
         </KeyboardAvoidingView>
       </Modal>
     </View>
+  </View>
   );
 }
 const createStyles= (theme:ReturnType<typeof useAppTheme>)=>
 StyleSheet.create({
 container:{
 flex:1,
-backgroundColor:theme.colors.background
+backgroundColor:theme.colors.background,
+width:'100%',
+maxWidth:900,
 },
 conteudo:{
 paddingHorizontal:theme.spacing.lg,
@@ -468,6 +474,11 @@ borderColor:theme.colors.border,
 padding:theme.spacing.lg,
 marginBottom:theme.spacing.lg
 }, 
+webWrapper:{
+flex:1,
+backgroundColor:theme.colors.background,
+alignItems:'center'
+},
 detalhesPerfil:{
 flexDirection:"row", 
 alignItems:"center",
@@ -482,7 +493,9 @@ backgroundColor:theme.colors.surface,
 borderTopWidth:1,
 borderTopColor:theme.colors.border,
 padding:theme.spacing.lg,
-gap:theme.spacing.md
+gap:theme.spacing.md,
+width:'100%',
+maxWidth:900
 }, 
 etiquetaCategoria:{
 alignSelf:'flex-start',
@@ -536,9 +549,9 @@ paddingHorizontal:theme.spacing.lg,
 paddingVertical:theme.spacing.md
 }, 
 tituloServico:{
-  fontSize:24,
+  fontSize:26,
   fontWeight:"700", 
-  lineHeight:31, 
+  lineHeight:34, 
   color:theme.colors.textPrimary, 
   marginBottom:theme.spacing.md
 },
@@ -634,14 +647,17 @@ estadoCentralizado:{
 }, 
 modalOverlay:{
 flex:1,
-justifyContent:"flex-end", 
-backgroundColor:"rgba(0,0,0,0.45)"
+justifyContent:Platform.OS === 'web' ? 'center':'flex-end', 
+alignItems:Platform.OS === 'web' ? 'center' : 'stretch',
+backgroundColor:"rgba(0,0,0,0.65)"
 }, 
 modalContainer:{
-height:"85%", 
+width: Platform.OS === 'web' ? 550 : '100%',
+height:Platform.OS === 'web' ? 'auto':'85%',
 backgroundColor:theme.colors.surface, 
 borderTopLeftRadius:theme.borderRadius.lg,
 borderTopRightRadius:theme.borderRadius.lg,
+borderRadius:theme.borderRadius.lg,
 padding:theme.spacing.lg, 
 maxHeight:"90%"
 },
@@ -713,7 +729,7 @@ inputMensagem:{
 minHeight:90,
 maxHeight:120,
 borderWidth:1,
-borderColor:theme.colors.textSecondary,
+borderColor:theme.colors.border,
 borderRadius:theme.borderRadius.md,
 padding:theme.spacing.md, 
 fontSize:15, 
@@ -721,6 +737,7 @@ color:theme.colors.textPrimary,
 backgroundColor:theme.colors.surface,
 marginTop:theme.spacing.md,
 marginBottom:theme.spacing.md,
+textAlignVertical:'top',
 textAlign:"center"
 }, 
 botaoEnviarProposta:{
@@ -748,8 +765,8 @@ fontWeight:"600",
 color:theme.colors.textSecondary,
 }, 
 imagemServico:{
-  width:280, 
-  height:220,
+  width:Platform.OS === 'web' ? 420 : 280, 
+  height:Platform.OS === 'web' ? 300:220,
   borderRadius:theme.borderRadius.md,
   marginTop:theme.spacing.md,
   backgroundColor:theme.colors.border
@@ -759,6 +776,9 @@ fotoPerfil:{
       height:60,
       borderRadius:50,
       alignSelf:"center", 
+},
+modalContainerWrapper:{
+flex:1
 },
 containerOrdemImagens:{
 flexDirection:"row",
