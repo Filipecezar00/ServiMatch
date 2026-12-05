@@ -1,4 +1,4 @@
-import { View,Text,FlatList, Pressable, ActivityIndicator,StyleSheet,Platform } from "react-native";
+import { View,Text,FlatList, Pressable, ActivityIndicator,StyleSheet,Platform, useWindowDimensions } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import {listarConversas} from "../../api/chat"
 import { useNavigation } from "@react-navigation/native";
@@ -10,6 +10,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 export function ChatList(){
     const theme = useAppTheme();
     const styles = createStyles(theme);
+    const {width} = useWindowDimensions();
+    const isDesktop = Platform.OS === "web" && width >= 768;
     const {data:conversas,isError,isPending,refetch} = useQuery<Conversas[]>({
         queryKey:["listaConversas"],
         queryFn:listarConversas
@@ -47,13 +49,14 @@ export function ChatList(){
 
     return (
         <View style={styles.container}>
-         {Platform.OS !=='web' && (
+         {!isDesktop && (
             <View style={styles.containerMenu}>
                 <Pressable onPress={()=>navigation.openDrawer()} style={styles.menu}>
                     <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
                 </Pressable>
             </View>
          )}
+    <View style={styles.contentWrapper}>
         {conversas?.length===0?(
             <View style={[styles.container,styles.estadoVazio]}>
                 <Text style={styles.textoEstadoVazio}>Nenhuma conversa por enquanto</Text>
@@ -82,6 +85,7 @@ export function ChatList(){
             </View>
             )}
         </View>
+    </View>
     )
 }
 const createStyles = (theme:ReturnType<typeof useAppTheme>)=>
@@ -89,8 +93,6 @@ StyleSheet.create({
 container:{
 flex:1, 
 backgroundColor:theme.colors.background,
-width:'100%',
-alignSelf:'center'
 }, 
 containerMenu:{
 paddingHorizontal:theme.spacing.lg,
@@ -104,6 +106,12 @@ paddingHorizontal:theme.spacing.lg,
 paddingTop:theme.spacing.lg,
 paddingBottom:theme.spacing.md, 
 alignItems:"center"
+},
+contentWrapper:{
+flex:1,
+width:'100%',
+maxWidth:800,
+alignSelf:'center'
 },
 title:{
 fontSize:24,
