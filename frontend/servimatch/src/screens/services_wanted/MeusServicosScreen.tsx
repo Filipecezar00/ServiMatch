@@ -69,7 +69,7 @@ export function ListarServicosProcurados() {
       {!isDesktop && (
       <View>
         <Pressable onPress={() => navigation.openDrawer()} style={styles.menu}>
-          <MaterialCommunityIcons name="menu" size={24} />
+          <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
         </Pressable>
       </View>
       )}
