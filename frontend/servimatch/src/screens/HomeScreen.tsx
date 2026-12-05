@@ -12,7 +12,8 @@ import {
 } from "react-native";
 import {useAppTheme} from "../styles/theme/useAppTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, CompositeNavigationProp} from "@react-navigation/native";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
 import { useEffect, useState } from "react";
 import { listarCategorias } from "../api/serviceWanted";
 import { BuscarServicoWanted } from "../api/serviceWanted";
@@ -26,7 +27,14 @@ export function HomeScreen() {
   const styles = createStyles(theme);
 
   const {width} = useWindowDimensions();
+  const isDesktop = Platform.OS === "web" && width >= 768
   const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
+
+  type HomeScreenNavigationProp = CompositeNavigationProp<
+  NativeStackNavigationProp<HomeStack,"Home">,
+  DrawerNavigationProp<any>
+  >
+
   const {
     data: categorias,
     isLoading,
@@ -41,7 +49,7 @@ export function HomeScreen() {
     number | null
   >(null);
   const [termoDebounced, setTermoDebounced] = useState("");
-  const navigation = useNavigation<NativeStackNavigationProp<HomeStack>>();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
 
   const logout = useAuthStore((state) => state.logout);
   useEffect(() => {
@@ -126,6 +134,13 @@ export function HomeScreen() {
       }}
       ListHeaderComponent={
         <View style={styles.containerBusca}>
+          {!isDesktop&&(
+            <View style={styles.containerMenu}>
+              <Pressable onPress={()=>navigation.openDrawer()} style={styles.menu}>
+                <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
+              </Pressable>
+            </View>
+          )}
           <View style={styles.headerContainer}>
             <Text style={styles.title}>ServiMatch</Text>
             <Text style={styles.subtitle}>Encontre o serviço certo para você</Text>
@@ -241,6 +256,14 @@ paddingLeft:theme.spacing.sm
 headerContainer:{
 alignItems:"center", 
 marginBottom:theme.spacing.xl
+},
+containerMenu:{
+alignItems:"flex-start",
+marginBottom:theme.spacing.sm,
+marginTop:-theme.spacing.md
+},  
+menu:{
+padding:4
 },
 title:{
 fontSize:32, 
