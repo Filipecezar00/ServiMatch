@@ -11,12 +11,17 @@ import {
   FlatList,
   ActivityIndicator,
   StyleSheet, 
+  Platform,
+  useWindowDimensions
 } from "react-native";
 import {
   PropostaCardEnviada,
   PropostaCardRecebida,
 } from "../../components/PropostaCard";
 import { useAppTheme } from "../../styles/theme/useAppTheme";
+import { useNavigation } from "@react-navigation/native";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
+import { MaterialCommunityIcons } from "@expo/vector-icons"; 
 export function MinhasPropostas() {
   const theme = useAppTheme();
   const styles = createStyles(theme);
@@ -24,6 +29,10 @@ export function MinhasPropostas() {
     "recebidas",
   );
 
+  const {width} = useWindowDimensions();
+  const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
+  const isDesktop = Platform.OS === "web" && width >= 768;
+  const navigation = useNavigation<DrawerNavigationProp<any>>();
   const {
     data: propostasRecebidas,
     isError,
@@ -54,6 +63,13 @@ export function MinhasPropostas() {
 
   return (
     <View style={styles.container}>
+      {!isDesktop && (
+        <View style={styles.containerMenu}>
+          <Pressable onPress={() => navigation.openDrawer()} style={styles.menu}>
+            <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textPrimary}/>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.header}>
         <Text style={styles.title}>Minhas Propostas</Text>
         <Text style={styles.subtitle}>Acompanhe suas negociações</Text>
@@ -85,22 +101,32 @@ export function MinhasPropostas() {
 
       {abaAtiva == "oferecidas" ? (
         <FlatList
+          key={`enviadas-${numColumns}`}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
           data={propostasEnviadas}
           ListEmptyComponent={() => (
             <View style={styles.containerListaVazia}>
               <Text style={styles.tituloListaVazia}>Você ainda não enviou nenhuma proposta!</Text>
-              <Text style={styles.descricaoListaVazia}>Quando alguém enviar uma proposta para você, ela aparecerá aqui.</Text>
+              <Text style={styles.descricaoListaVazia}>Quando você enviar uma proposta, ela aparecerá aqui.</Text>
             </View>
           )}
           keyExtractor={(item) => String(item?.id)}
           refreshing={isFetchingPropostasEnviadas}
           onRefresh={refetchPropostasEnviadas}
           renderItem={({ item }) => {
-            return <PropostaCardEnviada {...item} />;
+            return(
+              <View style={{flex:1,marginBottom:theme.spacing.md}}>
+                <PropostaCardEnviada {...item} />;
+              </View>
+            ) 
           }}
         />
       ) : (
         <FlatList
+          key={`recebidas-${numColumns}`}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.linhaGrid : undefined}
           data={propostasRecebidas}
           ListEmptyComponent={() => (
             <View style={styles.containerListaVazia}>
@@ -111,7 +137,11 @@ export function MinhasPropostas() {
           refreshing={isFetching}
           onRefresh={refetch}
           renderItem={({ item }) => {
-            return <PropostaCardRecebida {...item} />;
+            return(
+              <View style={{flex:1,marginBottom:theme.spacing.md}}>
+                <PropostaCardRecebida {...item} />;
+              </View>
+            ) 
           }}
         />
       )}
@@ -124,7 +154,21 @@ StyleSheet.create({
 container:{
 flex:1, 
 backgroundColor:theme.colors.background,
+width:'100%',
+maxWidth:1200,
+alignSelf:'center',
 }, 
+menu:{
+
+},
+containerMenu:{
+paddingHorizontal:theme.spacing.lg,
+paddingTop:theme.spacing.lg,
+},
+linhaGrid:{
+gap:theme.spacing.md,
+paddingHorizontal:theme.spacing.lg,
+},
 header:{
 backgroundColor:theme.colors.surface,
 paddingHorizontal:theme.spacing.lg, 
