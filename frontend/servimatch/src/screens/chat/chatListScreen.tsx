@@ -90,7 +90,6 @@ container:{
 flex:1, 
 backgroundColor:theme.colors.background,
 width:'100%',
-maxWidth:800,
 alignSelf:'center'
 }, 
 containerMenu:{
