@@ -27,6 +27,7 @@ import {buscaUsuarioId_service,inserirMensagem_service,marcaComoLida_service} fr
 import cors from "cors"
 import helmet from "helmet";
 import { corsOptions,allowedOrigins } from "./src/config/cors.js";
+import {iniciarJobNotificacaoAdmin} from "./src/modules/notifications/workflow3/notificarAdminNovoServico.js"
 
 const app = express();
 app.use(helmet());
@@ -181,3 +182,5 @@ const PORT = Number(process.env.PORT) || 3000;
 httpServer.listen(PORT, () => {
   console.log(`Servidor rodando em porta ${PORT}`);
 });
+
+iniciarJobNotificacaoAdmin();
