@@ -59,6 +59,11 @@ const io: Server<
   if(allowedOrigins.includes(origin)){
     return callback(null,true); 
   }
+  const isVercelPreview = /^https:\/\/servimatch-.*\.vercel\.app$/.test(origin);
+  if(isVercelPreview){
+    return callback(null,true);
+  }
+  console.log(`Socket bloqueado pelo CORS: ${origin}`);
   return callback("Origem não autorizada",false);
   }, 
 });
