@@ -20,6 +20,8 @@ import {
   ServerToClientEvents,
   SocketData,
 } from "./src/types/socket.js";
+import { enviar_email } from "./src/modules/notifications/workflow1/email.service.js";
+import { buscarDadosUsuario_service } from "./src/modules/conversas/conversas.repository.js";
 import reminders_router from "./src/modules/notifications/workflow2/reminders.routes.js";
 import { buscarParticipantesConversa_service } from "./src/modules/conversas/conversas.service.js";
 import { authSocket } from "./src/middleware/authSocket.js";
@@ -110,8 +112,6 @@ socket.on("join_room", async (payload:{roomId:number}) => {
       socket.emit("error_message",error.message)
     }
 })
-
-
 socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>{
   try{
     const usuarioId = socket.data.user.id; 
@@ -153,19 +153,35 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
       if(!destinatarioOnline){
         console.log("Destinatário offline. Enviando notificação para o n8n");
          try{
-          await fetch(process.env.N8N_WEBHOOK_URL!, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              mensagem_id:mensagem_enviada.id,
-              conversa_id:roomId,
-              remetente_id:usuarioId,
-              destinatario_id:destinatarioId
-            }),
-          });
-          console.log("Notificação enviada ao n8n com sucesso."); 
-         }catch(error){
-          console.error("Erro ao enviar notificação para o n8n:",error); 
+          const destinatario = await buscarDadosUsuario_service(destinatarioId); 
+          const remetente = await buscarDadosUsuario_service(usuarioId);
+          if(destinatario && destinatario.email){
+            await enviar_email({
+              destinatario:destinatario.email,
+              nomeDestinatario:destinatario.nome,
+              assunto:`
+              [ServiMatch] Nova mensagem de ${remetente?.nome || 'um usuário'},
+              `,
+              html:`
+              <div style="font-family:sans-serif;color:#333;">
+              <h2>Olá, ${destinatario.nome}!</h2>
+              <p>Você recebeu uma nova mensagem de <strong>${remetente?.nome || 'um usuário'}</strong>:</p>
+              <blockquote style="border-left":4px solid #ccc; padding-left:10px; color:#555;">
+              "${mensagem}"
+              </blockquote>
+              <p>Acesse a plataforma para responder e continuar a negociação.</p>
+              <br/>
+              <p>Equipe ServiMatch</p>
+              </div>
+              `,
+              texto:`Olá ${destinatario.nome}, você recebeu uma nova mensagem de ${remetente?.nome}: "${mensagem}". Acesse o ServiMatch para responder.`
+            });
+            console.log(`E-mail de notificação enviado com sucesso para ${destinatario.email}`)
+          }else{
+            console.error("Destinatário não possui e-mail cadastrado.");
+          }
+         }catch(emailError:any){
+          console.error("Erro ao enviar notificação para o n8n:",emailError); 
          }
       }
      }catch(error:any){
