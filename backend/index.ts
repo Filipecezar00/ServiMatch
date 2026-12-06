@@ -59,7 +59,7 @@ const io: Server<
   if(allowedOrigins.includes(origin)){
     return callback(null,true); 
   }
-  const isVercelPreview = /^https:\/\/servimatch-.*\.vercel\.app$/.test(origin);
+  const isVercelPreview = /^https:\/\/servimatch.*\.vercel\.app$/.test(origin);
   if(isVercelPreview){
     return callback(null,true);
   }
@@ -171,7 +171,7 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
               <div style="font-family:sans-serif;color:#333;">
               <h2>Olá, ${destinatario.nome}!</h2>
               <p>Você recebeu uma nova mensagem de <strong>${remetente?.nome || 'um usuário'}</strong>:</p>
-              <blockquote style="border-left":4px solid #ccc; padding-left:10px; color:#555;">
+              <blockquote style="border-left:4px solid #ccc; padding-left:10px; color:#555;">
               "${mensagem}"
               </blockquote>
               <p>Acesse a plataforma para responder e continuar a negociação.</p>
