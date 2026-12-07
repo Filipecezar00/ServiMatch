@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { AuthState } from "../types/auth";
-import io  from "socket.io-client";
+import {io} from "socket.io-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_CONFIG } from "../config/env";
 

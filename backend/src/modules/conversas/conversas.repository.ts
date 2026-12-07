@@ -114,3 +114,12 @@ export async function buscarParticipantesConversa(conversa_id:number){
   [conversa_id]);
   return resposta[0] || null;
 }
+export async function buscarDadosUsuario_service(usuarioId:number){
+  const [rows] = await pool.query(
+    `SELECT id,nome,email FROM users WHERE id = ?`,
+    [usuarioId]
+  );
+  const usuarios = rows as any[]; 
+  if(usuarios.length===0) return null;
+  return usuarios[0]
+}
