@@ -1,5 +1,5 @@
 import { useAuthStore } from "../../stores/useAuthStore";
-import { useEffect,useState } from "react";
+import { useEffect,useState,useRef } from "react";
 import { useQuery,useQueryClient } from "@tanstack/react-query";
 import {carregarHistorico} from "../../api/chat"
 import {
@@ -107,7 +107,7 @@ const handleEnviarMensagem = ()=>{
     setIsMensagens(""); 
 }
 
-const handleMensagensVisiveis = ({
+const handleMensagensVisiveis = useRef(({
 viewableItems,
 }:{
 viewableItems:{item:Mensagens|null}[]; 
@@ -125,8 +125,11 @@ conversaId:roomId,
 mensagemId:item.id,
 });
 });
-};
+}).current;
 
+const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold:50
+}).current;
 
 if(isError){
 return(
@@ -175,6 +178,7 @@ return (
     keyExtractor={(mensagem)=>String(mensagem.id)}
     style={{flex:1,backgroundColor:theme.colors.background}}
     onViewableItemsChanged={handleMensagensVisiveis}
+    viewabilityConfig={viewabilityConfig}
     ListEmptyComponent={
         <View style={styles.estadoCentralizado}>
           <Text style={styles.textoEstado}>Nenhuma mensagem ainda, mande um Oi!</Text>
