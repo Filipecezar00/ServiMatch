@@ -152,9 +152,28 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
                                 <Text style={styles.dateText}>
                                     {scheduled_date ? formatarDataLocal(scheduled_date) : "Selecionar Data e horário"}
                                 </Text>
-                            </Pressable>
-
-                            <DateTimePickerModal
+                              {Platform.OS==='web'?(
+                                <input
+                                type="datetime-local"
+                                value={scheduled_date.replace(" ","T").slice(0,16)}
+                                onChange={(e)=>{
+                                  const val = e.target.value;
+                                  if(val){
+                                    const dataBanco = new Date(val).toISOString().slice(0.19).replace("T","");
+                                    setScheduled_date(dataBanco);
+                                  }
+                                }}
+                                style={{
+                                  background:'transparent',
+                                  border:'none',
+                                  color:theme.colors.textPrimary,
+                                  fontSize:15,
+                                  outline:'none',
+                                  width:'100%'
+                                }}
+                                />
+                              ):(
+                                <DateTimePickerModal
                                 isVisible={isDatePickerVisible}
                                 mode="datetime"
                                 display={Platform.OS === "ios" ? "inline" : Platform.OS === 'android' ? "spinner":'default'}
@@ -165,8 +184,9 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
                                 textColor={theme.colors.textPrimary}
                                 themeVariant={theme.colors.background === '#1f2937' ? 'dark' : 'light'}
                                 isDarkModeEnabled={false}
-                            />
-
+                                />
+                              )}
+                          </Pressable>
                             <View style={styles.containerBtns}>
                                 <Pressable 
                                     onPress={onClose} 
