@@ -17,7 +17,8 @@ jest.unstable_mockModule(
   alterar_status_repository:jest.fn(), 
   exchange_criar:jest.fn(), 
   listarPropostasEnviadas_repository:jest.fn(), 
-  listaPropostasRecebidas_repository:jest.fn()
+  listaPropostasRecebidas_repository:jest.fn(),
+  buscar_dados_notificacao:jest.fn(),
 }), 
 ); 
 
