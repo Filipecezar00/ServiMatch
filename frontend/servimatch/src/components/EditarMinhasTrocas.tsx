@@ -48,17 +48,16 @@ export function EditarMinhaTroca({visible,troca,onClose}:EditarMinhaTroca){
    const handleUpdate=()=>{
     setErrorMsg(null);
     if(!troca?.id){
-        return Alert.alert("Selecione um serviço para editar"); 
+        return setErrorMsg("Selecione um serviço para editar"); 
     }
     if(!location || location.trim().length < 5){
-        return Alert.alert("A localização deve possuir no mínimo cinco caracteres"); 
+        return setErrorMsg("A localização deve possuir no mínimo cinco caracteres"); 
     }
 
     if(!scheduled_date || scheduled_date.trim().length < 4){
-        return Alert.alert("O agendamento deve possuir no mínimo quatro caracteres"); 
+        return setErrorMsg("O agendamento deve possuir no mínimo quatro caracteres"); 
     }
     
-
     mutate({exchangeId:troca.id,location,scheduled_date})
    }
 
@@ -106,37 +105,49 @@ function formatarDataLocal(valor: string): string {
 
 
   return(
-    <Modal visible={visible} animationType="slide" transparent={true}>
-        <View style={styles.modalOverlay}>
+    <Modal visible={visible} animationType="fade" transparent={true} onRequestClose={onClose}>
+      <View style={styles.modalOverlay}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-
          <View style={styles.modalContainer}>
-
          {errorMsg&&(
           <View style={styles.errorBox}>
             <MaterialCommunityIcons name="alert-circle-outline" size={18} color={theme.colors.textSecondary}/>
             <Text style={styles.errorText}>{errorMsg}</Text>
           </View>
          )}
-           <ScrollView keyboardShouldPersistTaps="handled">
-            <Text style={{textAlign:"center",fontWeight:"600",marginBottom:15}}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <Text style={styles.title}>
                 Editar Agendamento
             </Text>
+            <Pressable
+            onPress={onClose}
+            style={[styles.closeBtn,Platform.OS==='web' && {cursor:'pointer'}as any]}
+            >
+            <MaterialCommunityIcons name="close" size={24} color={theme.colors.textSecondary}/>
+            </Pressable>
+          </View>
+          <Text style={styles.label}>Localização</Text>
             <TextInput
             value={location}
             onChangeText={setLocation}
             placeholder="Editar Localização"
-            placeholderTextColor="#838383"
+            placeholderTextColor={theme.colors.textSecondary}
             style={[styles.input,Platform.OS === 'web' && {outlineStyle:'none'} as any,errorMsg && !location && {borderColor:theme.colors.error}]}
             />
             <Pressable onPress={handleOpenDatePicker} 
             style={[styles.datePickerBtn,Platform.OS === 'web' && {borderColor:theme.colors.primary},errorMsg&&!scheduled_date&&{borderColor:theme.colors.error}]}
             >   
-            <Text>{scheduled_date?`Data: ${formatarDataLocal(scheduled_date)}`:"Selecionar Data e horário"}</Text>
             </Pressable>
 
-
-
+            <Text style={styles.label}>Data e Horário</Text>
+            <Pressable
+             onPress={handleOpenDatePicker}
+             style={[styles.datePickerBtn,errorMsg&&!scheduled_date&&{borderColor:theme.colors.error}]}
+            >
+            <MaterialCommunityIcons name="calendar-clock" size={20} color={theme.colors.textSecondary}/>
+            <Text>{scheduled_date?`Data: ${formatarDataLocal(scheduled_date)}`:"Selecionar Data e horário"}</Text>
+            </Pressable>
             <DateTimePickerModal
             isVisible={isDatePickerVisible}
             mode="datetime"
@@ -150,13 +161,15 @@ function formatarDataLocal(valor: string): string {
             isDarkModeEnabled={false}
             />
 
-            <Pressable onPress={handleUpdate} disabled={isPending} style={{padding:10,backgroundColor:"#2298af",marginBottom:8}}>
-                <Text style={{textAlign:"center",color:"#ffffff"}}>{isPending ? "Salvando...":"Salvar Alterações"}</Text>
+          <View style={styles.containerBtns}>
+            <Pressable onPress={handleUpdate} disabled={isPending} style={styles.btnCancelar}>
+                <Text style={styles.textBtnCancelar}>{isPending ? "Salvando...":"Salvar Alterações"}</Text>
             </Pressable>
             
-            <Pressable onPress={onClose} style={{padding:10}}>
-                <Text style={{textAlign:"center",color:"#666"}}>Cancelar</Text>
+            <Pressable onPress={onClose} disabled={isPending} style={[styles.btnSalvar]}>
+                <Text style={styles.textBtnSalvar}>Cancelar</Text>
             </Pressable>
+          </View>
         </ScrollView>
       </View>
     </TouchableWithoutFeedback>
@@ -225,6 +238,52 @@ modalContainer:{
     borderRadius:theme.borderRadius.md,
     backgroundColor:theme.colors.background,
   },
+  header:{
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"center",
+    marginBottom:theme.spacing.lg
+  },
+  label:{
+    fontSize:14,
+    fontWeight:"600",
+    color:theme.colors.textPrimary,
+    marginBottom:theme.spacing.xs
+  },
+  textBtnCancelar:{
+    textAlign:"center",
+    color:theme.colors.surface,
+    fontWeight:"700"
+  },
 
+  closeBtn:{
+    padding:4
+  },
 
+  containerBtns:{
+    flexDirection:"row",
+    gap:theme.spacing.md,
+    marginTop:theme.spacing.sm
+  },
+  textBtnSalvar:{
+    textAlign:"center",
+    color:theme.colors.surface,
+    fontWeight:"700"
+  },
+  btnCancelar:{
+    flex:1,
+    paddingVertical:theme.spacing.md,
+    backgroundColor:theme.colors.error,
+    borderRadius:theme.borderRadius.md,
+    alignItems:"center",
+    justifyContent:"center"
+  },
+  btnSalvar:{
+    flex:1,
+    paddingVertical:theme.spacing.md,
+    backgroundColor:theme.colors.primary,
+    borderRadius:theme.borderRadius.md,
+    alignItems:"center",
+    justifyContent:"center"
+  }
 }); 
