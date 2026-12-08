@@ -13,7 +13,7 @@ export function iniciarJobNotificacaoAdmin(){
             const [servicosOffered] = await pool.query(`
                 SELECT id,titulo,descricao,created_at
                 FROM services_offered
-                WHERE notificacao_admin = 0
+                WHERE notificado_admin = 0
             `);
             const [servicosWanted] = await pool.query(`
                 SELECT id,titulo,descricao,created_at
