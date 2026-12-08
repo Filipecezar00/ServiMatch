@@ -5,7 +5,7 @@ import { enviar_email } from '../workflow1/email.service.js';
 let isRunning = false;
 
 export function iniciarJobAlertaBaixaAvaliacao(){
-    cron.schedule('* * * * *',async()=>{
+    cron.schedule('*/30 * * * *',async()=>{
         if(isRunning) return; 
         isRunning = true;
 
