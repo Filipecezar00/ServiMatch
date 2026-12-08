@@ -46,7 +46,6 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
     const handleUpdate = () => {
         setErrorMsg(null);
         
-        // 👇 AQUI: Trocado de Alert.alert para setErrorMsg 👇
         if (!troca?.id) {
             return setErrorMsg("Selecione um serviço para editar."); 
         }
@@ -60,10 +59,23 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
         mutate({ exchangeId: troca.id, location, scheduled_date });
     }
 
-    const handleConfirmDate = (date: Date) => {
-        const dataUtc = date.toISOString().slice(0, 19).replace("T", " ");
+    const handleConfirmDate = (date:Date|string) => {
+      try{
+        const dateObj = date instanceof Date ? date:new Date(date);
+        if(isNaN(dateObj.getTime())){
+          throw new Error("Data inválida");
+        }
+        const dataUtc = dateObj.toISOString().slice(0, 19).replace("T", " ");
         setScheduled_date(dataUtc); 
-        setDatePickerVisibility(false);    
+      }catch(error){
+        console.error('Erro ao converter data:',error);
+        if(typeof date === 'string'){
+          setScheduled_date(date);
+        }
+      }finally{
+        setDatePickerVisibility(false);
+      }
+  
     }
     
     const handleOpenDatePicker = () => {
@@ -114,7 +126,6 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
                                 </Pressable>
                             </View>
 
-                            {/* 👇 INPUTS FORA DO CABEÇALHO 👇 */}
                             <Text style={styles.label}>Localização</Text>
                             <TextInput
                                 value={location}
@@ -146,7 +157,7 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
                             <DateTimePickerModal
                                 isVisible={isDatePickerVisible}
                                 mode="datetime"
-                                display={Platform.OS === "ios" ? "inline" : "spinner"}
+                                display={Platform.OS === "ios" ? "inline" : Platform.OS === 'android' ? "spinner":'default'}
                                 onConfirm={handleConfirmDate}
                                 onCancel={() => setDatePickerVisibility(false)}
                                 confirmTextIOS="Confirmar"
@@ -204,7 +215,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => StyleSheet.creat
         borderRadius: theme.borderRadius.lg,
         borderWidth: 1,
         borderColor: theme.colors.border,
-        padding: theme.spacing.lg, // Adicionado padding para o modal respirar
+        padding: theme.spacing.lg, 
         ...(Platform.OS === 'web' && {
             boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.4)',
         } as any),
@@ -275,7 +286,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => StyleSheet.creat
     btnCancelar: {
         flex: 1,
         paddingVertical: theme.spacing.md,
-        backgroundColor: theme.colors.error, // Mantive vermelho para seguir o padrão de cancelamento
+        backgroundColor: theme.colors.error,
         borderRadius: theme.borderRadius.md,
         alignItems: "center",
         justifyContent: "center",
