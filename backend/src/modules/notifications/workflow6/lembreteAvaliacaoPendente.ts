@@ -16,17 +16,18 @@ export function iniciarJobLembreteAvaliacao(){
             const [trocas] = await pool.query(`
                 SELECT
                 e.id AS exchange_id,
-                e.proposer_id,
-                e.receiver_id,
+                ep.proposer_id,
+                ep.receiver_id,
                 u_proposer.nome AS proposer_nome,
                 u_proposer.email AS proposer_email,
                 u_receiver.nome AS receiver_nome,
                 u_receiver.email AS receiver_email,
                 s_off.titulo AS servico_oferecido
                 FROM exchanges e 
-                INNER JOIN users u_proposer ON e.proposer_id = u_proposer.id
-                INNER JOIN users u_receiver ON e.receiver_id = u_receiver.id
-                LEFT JOIN services_offered s_off ON e.proposal_id = s_off.id
+                INNER JOIN exchange_proposals ep ON e.proposal_id = ep.id
+                INNER JOIN users u_proposer ON ep.proposer_id = u_proposer.id
+                INNER JOIN users u_receiver ON ep.receiver_id = u_receiver.id
+                LEFT JOIN services_offered s_off ON ep.offered_service_id = s_off.id
                 WHERE e.status = 'completed'
                 AND e.completed_at <= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 2 DAY)
             `);
