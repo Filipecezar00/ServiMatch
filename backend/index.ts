@@ -31,6 +31,7 @@ import helmet from "helmet";
 import { corsOptions,allowedOrigins } from "./src/config/cors.js";
 import {iniciarJobNotificacaoAdmin} from "./src/modules/notifications/workflow3/notificarAdminNovoServico.js"
 import {iniciarJobAlertaBaixaAvaliacao} from "./src/modules/notifications/workflow5/alertaBaixaAvaliacao.js";
+import {iniciarJobLembreteAvaliacao} from "./src/modules/notifications/workflow6/lembreteAvaliacaoPendente.js"
 
 const app = express();
 app.use(helmet());
@@ -213,3 +214,4 @@ httpServer.listen(PORT, () => {
 
 iniciarJobNotificacaoAdmin();
 iniciarJobAlertaBaixaAvaliacao();
+iniciarJobLembreteAvaliacao();
