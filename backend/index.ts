@@ -30,6 +30,7 @@ import cors from "cors"
 import helmet from "helmet";
 import { corsOptions,allowedOrigins } from "./src/config/cors.js";
 import {iniciarJobNotificacaoAdmin} from "./src/modules/notifications/workflow3/notificarAdminNovoServico.js"
+import {iniciarJobAlertaBaixaAvaliacao} from "./src/modules/notifications/workflow5/alertaBaixaAvaliacao.js";
 
 const app = express();
 app.use(helmet());
@@ -53,7 +54,7 @@ const io: Server<
   cors: corsOptions,
   allowRequest:(req,callback)=>{
   const origin = req.headers.origin;
-  console.log("Origem recebida no allowRequest:",origin);
+  console.log("Origem recebida no allowRequest:",JSON.stringify(origin));
   if(!origin){
     return callback(null,true); 
   }
@@ -61,12 +62,15 @@ const io: Server<
     return callback(null,true); 
   }
   
-  if(origin.includes("servimatch") && origin.endsWith(".vercel.app")){
-    console.log("Origem Vercel aceita:",origin);
+  const cleanOrigin = origin.trim().replace(/\/$/,"");
+  console.log("[SOCKET DEBUG] origem limpa:",JSON.stringify(cleanOrigin));
+
+  if(cleanOrigin.includes("servimatch") && cleanOrigin.endsWith(".vercel.app")){
+    console.log("[SOCKET DEBUG] origem vercel aceita!");
     return callback(null,true);
   }
 
-  console.log(`Socket bloqueado pelo CORS: ${origin}`);
+  console.log(`Socket bloqueado pelo CORS: ${cleanOrigin}`);
   return callback("Origem não autorizada",false);
   }, 
 });
@@ -208,3 +212,4 @@ httpServer.listen(PORT, () => {
 });
 
 iniciarJobNotificacaoAdmin();
+iniciarJobAlertaBaixaAvaliacao();

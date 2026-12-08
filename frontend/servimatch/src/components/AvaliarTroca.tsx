@@ -16,6 +16,7 @@ export function AvaliarTroca({
   const styles = createStyles(theme);
   const [isRating, setIsRating] = useState<number | null>(null);
   const [isNotes, setIsNotes] = useState("");
+  const [errorMsg,setErrorMsg] = useState<string | null>(null); 
 
   const usuarioLogadoId = useAuthStore((auth) => auth.usuario?.id);
 
@@ -44,22 +45,27 @@ export function AvaliarTroca({
     if (visible) {
       setIsRating(null);
       setIsNotes("");
+      setErrorMsg(null);
     }
   }, [visible, troca]);
 
   const handleAvaliar = () => {
+    setErrorMsg(null);
     if (!troca?.id) {
       return Alert.alert("Selecione uma troca");
     }
     if (isRating===null || isRating < 1 || isRating>5) {
       return Alert.alert("Atenção","Selecione uma nota de 1 a 5 estrelas");
     }
-
     if (!usuarioLogadoId) {
       return Alert.alert(
         "Atenção",
         "Sessão do usuário não encontrada.Faça login novamente",
       );
+    }
+
+    if(!isNotes.trim()){
+      return setErrorMsg("Por favor, escreva um comentário para enviar a avaliação.");
     }
 
     const reviewedId =
@@ -80,12 +86,18 @@ export function AvaliarTroca({
   const estrelas = [1, 2, 3, 4, 5];
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
+    <Modal visible={visible} animationType="fade" transparent={true} onRequestClose={onClose}>
     <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS ==="ios" ? "padding" : "height"}>
     <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.modalContainer}>
           <Text style={styles.titulo}>Avalie sua experiência</Text>
           <Text style={styles.subtitulo}>Como foi sua troca com essa pessoa?</Text>
+          {errorMsg && (
+            <View style={styles.errorBox}>
+              <MaterialCommunityIcons name="alert-circle-outline" size={18} color={theme.colors.error}/>
+              <Text style={styles.errorText}>{errorMsg}</Text>
+            </View>
+          )}
           <View style={styles.ContainerEstrelas}>
           {estrelas.map((estrela) => {
             const avaliacao = estrela <= (isRating ?? 0);
@@ -105,7 +117,7 @@ export function AvaliarTroca({
           </View>
           <TextInput
             value={isNotes}
-            placeholder="Adicione um comentário (max:200)"
+            placeholder="Adicione um comentário (min:10 - max:200)"
             placeholderTextColor={theme.colors.textSecondary}
             onChangeText={setIsNotes}
             multiline
@@ -131,23 +143,29 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
 StyleSheet.create({
 modalOverlay:{
 flex: 1,
-backgroundColor:"rgba(0,0,0,0.45)",
+backgroundColor:"rgba(0,0,0,0.65)",
 justifyContent: "center",
+alignItems:'center',
 padding:theme.spacing.lg,
 }, 
 scrollContainer:{
   flexGrow:1, 
   justifyContent:"center", 
-  paddingVertical:theme.spacing.md
+  paddingVertical:theme.spacing.md,
+  alignItems:"center",
+  width:'100%'
 }, 
 modalContainer:{
 width:"100%", 
-maxWidth:420,
+maxWidth:480,
 backgroundColor:theme.colors.surface, 
-padding:theme.spacing.lg,
+padding:theme.spacing.xl,
 borderRadius:theme.borderRadius.lg,
 borderWidth:1,
 borderColor:theme.colors.border,
+...(Platform.OS === 'web' && {
+  boxShadow:'0px 8px 24px rgba(0,0,0,0.4)'
+} as any)
 }, 
 textCompletado:{
   fontSize:16, 
@@ -176,6 +194,7 @@ input:{
   fontSize:14
 }, 
 btnConfirmar:{
+flex:1,
 minHeight:48,
 backgroundColor:theme.colors.primary, 
 borderColor:theme.colors.border,
@@ -190,6 +209,7 @@ color:theme.colors.surface
 }, 
 btnCancelar:{
 minHeight:48, 
+flex:1,
 backgroundColor:theme.colors.error,  
 borderColor:theme.colors.border,
 paddingHorizontal:theme.spacing.md,
@@ -207,7 +227,7 @@ containerBtns:{
   marginTop:theme.spacing.lg
 }, 
 titulo:{
-  fontSize:20,
+  fontSize:22,
   fontWeight:"700", 
   color:theme.colors.textPrimary, 
   textAlign:"center"
@@ -217,5 +237,20 @@ subtitulo:{
   color:theme.colors.textSecondary, 
   textAlign:"center", 
   marginTop:theme.spacing.xs
+},
+errorBox:{
+flexDirection:"row",
+alignItems:"center",
+justifyContent:"center",
+backgroundColor:"#FDE8E8",
+padding:theme.spacing.sm,
+borderRadius:theme.borderRadius.md,
+marginTop:theme.spacing.md,
+gap:8
+},
+errorText:{
+color:theme.colors.error,
+fontSize:13,
+fontWeight:"600",
 }
 })
