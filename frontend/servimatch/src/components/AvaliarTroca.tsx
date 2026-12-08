@@ -117,7 +117,7 @@ export function AvaliarTroca({
           </View>
           <TextInput
             value={isNotes}
-            placeholder="Adicione um comentário (min:0 - max:200)"
+            placeholder="Adicione um comentário (min:10 - max:200)"
             placeholderTextColor={theme.colors.textSecondary}
             onChangeText={setIsNotes}
             multiline
