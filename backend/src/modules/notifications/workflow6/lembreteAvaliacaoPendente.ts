@@ -5,6 +5,7 @@ import { enviar_email } from '../workflow1/email.service.js';
 let isRunning = false;
 
 export function iniciarJobLembreteAvaliacao(){
+    console.log('[CRON] Job de Lembrete de Avaliação Pendente foi INICIADO no servidor!');
     cron.schedule('* * * * *',async()=>{
         if(isRunning) return;
         isRunning = true;
@@ -35,7 +36,7 @@ export function iniciarJobLembreteAvaliacao(){
             }
             for(const troca of listaTrocas){
                 const [proposerReview] = await pool.query(`
-                    SELECT id FROM reviews WHERE exchange_id = ? AND reviewer_id = ?,
+                    SELECT id FROM reviews WHERE exchange_id = ? AND reviewer_id = ?
                 `,[troca.exchange_id,troca.proposer_id]
              );
              if((proposerReview as any[]).length===0){
@@ -45,7 +46,7 @@ export function iniciarJobLembreteAvaliacao(){
                 `
                 SELECT id FROM reviews WHERE exchange_id = ? AND reviewer_id = ?
                 `
-                [troca.exchange_id,troca.receiver_id]
+                ,[troca.exchange_id,troca.receiver_id]
              );
              if((receiverReview as any[]).length===0){
                 await verificarEEnviarLembrete(troca,'receiver');
