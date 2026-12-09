@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateTroca } from "../api/exchange";
-import { Alert, View, Pressable, Text, TextInput, Modal, Platform, Keyboard, TouchableWithoutFeedback, ScrollView, StyleSheet } from "react-native";
+import {View, Pressable, Text, TextInput, Modal, Platform, Keyboard, TouchableWithoutFeedback, ScrollView, StyleSheet } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAppTheme } from "../styles/theme/useAppTheme";
+import { useGlobalAlert } from "../components/GlobalAlert";
 
 interface EditarMinhaTrocaProps {
   visible: boolean; 
@@ -18,6 +19,7 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
     const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     
+    const {showAlert} = useGlobalAlert();
     const queryClient = useQueryClient();
     const theme = useAppTheme();
     const styles = createStyles(theme);
@@ -35,7 +37,11 @@ export function EditarMinhaTroca({ visible, troca, onClose }: EditarMinhaTrocaPr
             updateTroca(exchangeId, { location, scheduled_date }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["MinhasTrocas"] });
-            Alert.alert("Sucesso", "Troca editada com sucesso!");
+            showAlert({
+            title:"Sucesso",
+            message:"Troca editada com sucesso!",
+            type:"success"
+            });
             onClose();
         }, 
         onError: (error: any) => {
