@@ -250,7 +250,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     formCard: {
       backgroundColor: theme.colors.surface, 
       borderRadius: theme.borderRadius.lg, 
-      padding: theme.spacing.md, 
+      padding: theme.spacing.xl, 
       borderWidth: 1,
       borderColor: theme.colors.border,
       width: '100%',
