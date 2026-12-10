@@ -122,6 +122,7 @@ export function EditarServicoWanted() {
         onChangeText={setTitulo}
         onFocus={()=>setCampoAtivo("titulo")}
         onBlur={()=>setCampoAtivo(null)}
+        placeholderTextColor={theme.colors.textPrimary}
         autoCapitalize="sentences"
         maxLength={200}
         style={[styles.input,campoAtivo=="titulo" && styles.inputAtivo]}
@@ -135,6 +136,7 @@ export function EditarServicoWanted() {
         maxLength={1000}
         multiline
         onFocus={()=>setCampoAtivo("descricao")}
+        placeholderTextColor={theme.colors.textPrimary}
         onBlur={()=>setCampoAtivo(null)}
         textAlignVertical="top"
         autoCapitalize="sentences"
