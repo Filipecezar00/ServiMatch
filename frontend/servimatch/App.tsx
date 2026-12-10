@@ -1,5 +1,6 @@
 import '@expo/metro-runtime';
 import { LogBox,View,StyleSheet,Platform } from 'react-native';
+import { GlobalAlertProvider } from './src/components/GlobalAlert';
 
 if(typeof globalThis !=="undefined" && typeof(globalThis as any).self ==="undefined"){
     (globalThis as any).self = globalThis
@@ -30,9 +31,11 @@ function AppContent(){
 }
 export default function App() {
   return (
+<GlobalAlertProvider>
     <QueryClientProvider client={queryClient}>
       <AppContent/>
-  </QueryClientProvider>
+    </QueryClientProvider>
+</GlobalAlertProvider>
   );
 }
 

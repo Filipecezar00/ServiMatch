@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import {useMutation, useQueryClient } from "@tanstack/react-query";
-import { View, Modal, Text, Pressable, TextInput, Alert, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, Modal, Text, Pressable, TextInput,StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { avaliarTroca } from "../api/reviews";
 import { useAppTheme } from "../styles/theme/useAppTheme";
 import { AvaliarTrocaProps, Review } from "../types/reviews";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuthStore } from "../stores/useAuthStore";
+import { useGlobalAlert } from "../components/GlobalAlert";
 export function AvaliarTroca({
   visible,
   troca,
@@ -14,6 +15,7 @@ export function AvaliarTroca({
 }: AvaliarTrocaProps) {
   const theme = useAppTheme();
   const styles = createStyles(theme);
+  const {showAlert} = useGlobalAlert();
   const [isRating, setIsRating] = useState<number | null>(null);
   const [isNotes, setIsNotes] = useState("");
   const [errorMsg,setErrorMsg] = useState<string | null>(null); 
@@ -32,12 +34,20 @@ export function AvaliarTroca({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["MinhasTrocas"] });
       queryClient.invalidateQueries({queryKey:["MeusReviews",usuarioLogadoId]})
-      Alert.alert("Sucesso", "Avaliação bem sucedida!");
+      showAlert({
+        title:"Sucesso",
+        message:"Avaliação realizada com sucesso",
+        type:"success"
+      })
       onSuccess();
       onClose();
     },
     onError: (erro) => {
-      return Alert.alert("Erro ao concluir troca: ", erro?.message);
+      return showAlert({
+        title:"Erro ao concluir troca",
+        message:erro?.message || "Tente novamente mais tarde",
+        type:"error"
+      });
     },
   });
 
@@ -52,16 +62,25 @@ export function AvaliarTroca({
   const handleAvaliar = () => {
     setErrorMsg(null);
     if (!troca?.id) {
-      return Alert.alert("Selecione uma troca");
+      return showAlert({
+      title:"Atenção",
+      message:"Selecione uma troca válida",
+      type:"error"
+      });
     }
     if (isRating===null || isRating < 1 || isRating>5) {
-      return Alert.alert("Atenção","Selecione uma nota de 1 a 5 estrelas");
+      return showAlert({
+      title:"Atenção",
+      message:"Sessão expirada. Faça login novamente.",
+      type:"error"
+      });
     }
     if (!usuarioLogadoId) {
-      return Alert.alert(
-        "Atenção",
-        "Sessão do usuário não encontrada.Faça login novamente",
-      );
+      return showAlert({
+        title:"Atenção",
+        message:"Sessão do usuário não encontrada.Faça login novamente",
+        type:'info'
+    });
     }
 
     if(!isNotes.trim()){
