@@ -195,15 +195,15 @@ subtitle:{
 formCard:{
   backgroundColor:theme.colors.surface, 
   borderRadius:theme.borderRadius.lg, 
-  padding:theme.spacing.lg,
+  padding:theme.spacing.xl,
   borderWidth:1,
   borderColor:theme.colors.border,
   width:'100%',
-  maxWidth:Platform.OS === "web" ? 420 : "100%",
+  maxWidth:Platform.OS === "web" ? 500 : "100%",
   alignSelf:'center',
   ...(Platform.OS === "web" && {
-    boxShadow:'0px 0px 20px rgba(0,0,0,0.2)',
-  }),
+    boxShadow:'0px 8px 32px rgba(0,0,0,0.3)',
+  }as any),
 }, 
 fieldGroup:{
   marginBottom:theme.spacing.md,
