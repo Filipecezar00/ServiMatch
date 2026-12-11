@@ -222,6 +222,21 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
     removerConexao(usuarioId,socket.id)
     console.log("Usuário desconectado:", socket.data.user.id);
   });
+
+  if(socket.data.user && socket.data.user.exp){
+    const tempoRestante = (socket.data.user.exp * 1000) - Date.now();
+
+    if(tempoRestante>0){
+      setTimeout(()=>{
+        console.log(`Token do usuário ${socket.data.user.id} expirou. Desconectando....`);
+        socket.emit("error_message","Sua sessão expirou. Faça login novamente.");
+        socket.disconnect();
+      },tempoRestante)
+    }else{
+      socket.disconnect();
+    }
+  }
+
 });
 const PORT = Number(process.env.PORT) || 3000; 
 httpServer.listen(PORT, () => {

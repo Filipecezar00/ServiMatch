@@ -32,6 +32,9 @@ export const useAuthStore = create<AuthState>()(
         });
         newSocket.on("disconnect",(reason)=>{
           console.log("Socket desconectado:",reason)
+          if(reason === "io server disconnect"){
+            get().logout();
+          }
         });
         set({socket:newSocket}); 
       },  
