@@ -9,6 +9,7 @@ import {
 
 interface JWTPayload {
   id: number;
+  exp:any;
 }
 export function authSocket(
   socket: Socket<
@@ -42,7 +43,12 @@ export function authSocket(
     }
     socket.data.user = {
       id: resultado.id,
+      exp:resultado.exp
     };
+    if(Date.now()>=socket.data.user.exp * 1000){
+      socket.disconnect();
+      return socket.emit("error_message","Sessão expirada");
+    }
     return next();
   } catch (error) {
     return next(new Error("Token inválido ou expirado"));

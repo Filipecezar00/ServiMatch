@@ -17,6 +17,7 @@ import { Mensagens,HistoricoMensagens,MensagemLidaPayload } from "../../types/ch
 import { useRoute,useNavigation } from "@react-navigation/native";
 import { useAppTheme } from "../../styles/theme/useAppTheme"; 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import {useGlobalAlert} from '../../components/GlobalAlert'
 export function ChatScreen(){
 const theme = useAppTheme();
 const styles = createStyles(theme);
@@ -28,6 +29,7 @@ const navigation = useNavigation();
 const queryClient= useQueryClient();
 const route = useRoute<any>();
 const conversa_id = route.params?.conversa_id
+const {showAlert} = useGlobalAlert();
 
 const [roomId,setIsRoomId] = useState<number|null>(conversa_id||null);
 
@@ -78,7 +80,18 @@ socket?.emit("join_room",{roomId})
 socket?.on("receive_message",handleNewMessage); 
 socket?.on("read_message",handleMensagemLida); 
 
+const handleErro = (msg:string) =>{
+    showAlert({
+        title:"Aviso",
+        message:msg,
+        type:"error"
+    });
+};
+
+socket?.on("error_message",handleErro);
+
 return()=>{
+socket?.off("error_message",handleErro);
 socket?.off("read_message",handleMensagemLida);
 socket?.off("receive_message");
 socket?.emit("leave_room",{roomId});
@@ -179,6 +192,7 @@ return (
     style={{flex:1,backgroundColor:theme.colors.background}}
     onViewableItemsChanged={handleMensagensVisiveis}
     viewabilityConfig={viewabilityConfig}
+    contentContainerStyle={{padding:16}}
     ListEmptyComponent={
         <View style={styles.estadoCentralizado}>
           <Text style={styles.textoEstado}>Nenhuma mensagem ainda, mande um Oi!</Text>
@@ -199,7 +213,10 @@ return (
     })}
     />
     <View style={styles.containerEnvio}>
-    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={[styles.campoMensagem, Platform.OS==='web'&& {outlineStyle:'none'} as any]} multiline/>
+    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={[styles.campoMensagem, Platform.OS==='web'&& {outlineStyle:'none'} as any]}
+     multiline
+     maxLength={500}
+     />
     <Pressable onPress={handleEnviarMensagem} disabled={!isMensagens.trim()} style={({pressed})=>[
         styles.btnEnviar, 
         pressed && styles.btnEnviarPressionado, 
@@ -217,7 +234,7 @@ flex:1,
 backgroundColor:theme.colors.background
 },
 containerMensagem:{
-maxWidth:"80%", 
+maxWidth:"75%", 
 paddingHorizontal:theme.spacing.md, 
 paddingVertical:theme.spacing.sm,
 borderRadius:theme.borderRadius.lg,
@@ -226,8 +243,6 @@ marginVertical:theme.spacing.xs
 webContainer:{
 flex:1,
 width:'100%',
-maxWidth:900,
-alignSelf:'center',
 backgroundColor:theme.colors.background,
 ...(Platform.OS === 'web' && {
     borderLeftWidth:1,
@@ -244,7 +259,8 @@ paddingVertical:theme.spacing.md,
 borderBottomWidth:1,
 borderBottomColor:theme.colors.surface,
 backgroundColor:theme.colors.surface,
-paddingTop:Platform.OS === "ios" ? 50 : theme.spacing.md
+paddingTop:Platform.OS === "ios" ? 50 : theme.spacing.md,
+width:'100%'
 },
 backButton:{
 padding:8,
@@ -298,7 +314,8 @@ paddingVertical:theme.spacing.sm,
 backgroundColor:theme.colors.surface,
 borderTopWidth:1,
 borderTopColor:theme.colors.border, 
-gap:theme.spacing.sm
+gap:theme.spacing.sm,
+width:"100%"
 }, 
 campoMensagem:{
 flex:1,

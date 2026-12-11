@@ -1,6 +1,7 @@
 export type SocketData = {
   user: {
     id: number;
+    exp:any
   };
 };
 

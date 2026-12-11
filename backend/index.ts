@@ -34,8 +34,8 @@ import {iniciarJobAlertaBaixaAvaliacao} from "./src/modules/notifications/workfl
 import {iniciarJobLembreteAvaliacao} from "./src/modules/notifications/workflow6/lembreteAvaliacaoPendente.js"
 
 const app = express();
+app.set('trust proxy',1);
 app.use(helmet());
-
 app.use((req,res,next)=>{
   console.log("ORIGIN RECEBIDA PELO EXPRESS:",req.headers.origin); 
   next(); 
@@ -64,10 +64,8 @@ const io: Server<
   }
   
   const cleanOrigin = origin.trim().replace(/\/$/,"");
-  console.log("[SOCKET DEBUG] origem limpa:",JSON.stringify(cleanOrigin));
 
   if(cleanOrigin.includes("servimatch") && cleanOrigin.endsWith(".vercel.app")){
-    console.log("[SOCKET DEBUG] origem vercel aceita!");
     return callback(null,true);
   }
 
@@ -108,6 +106,10 @@ app.use(errorMiddleware);
 
 io.on("connection", async (socket) => {
 let usuarioId = socket.data.user.id;
+let ultimaMensagemTempo = 0;
+const MAX_MENSAGEM = 500
+const INTERVALO_MINIMO = 1000;
+
 adicionarConexao(usuarioId,socket.id); 
 console.log("Conexão registrada:",{
   usuarioId,
@@ -149,6 +151,20 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
 
  socket.on("send_message",async ({roomId,mensagem}:{roomId:number;mensagem:string})=>{
      try{
+      const agora = Date.now(); 
+      if(agora - ultimaMensagemTempo < INTERVALO_MINIMO){
+        return socket.emit("error_message","Você está enviando mensagens muito rápido. Aguarde um segundo.");
+      }
+      ultimaMensagemTempo = agora;
+
+      if(!mensagem || mensagem.trim().length === 0 ){
+        return socket.emit("error_message","A mensagem não pode estar vazia.");
+      }
+
+      if(mensagem.length>MAX_MENSAGEM){
+        return socket.emit("error_message",`A mensagem excede o limite de ${MAX_MENSAGEM} caracteres.`);
+      }
+
       let usuarioId = socket.data.user.id
       let mensagem_enviada = await inserirMensagem_service(roomId,usuarioId,mensagem);
       const participantes = await buscarParticipantesConversa_service(roomId); 
@@ -206,6 +222,21 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
     removerConexao(usuarioId,socket.id)
     console.log("Usuário desconectado:", socket.data.user.id);
   });
+
+  if(socket.data.user && socket.data.user.exp){
+    const tempoRestante = (socket.data.user.exp * 1000) - Date.now();
+
+    if(tempoRestante>0){
+      setTimeout(()=>{
+        console.log(`Token do usuário ${socket.data.user.id} expirou. Desconectando....`);
+        socket.emit("error_message","Sua sessão expirou. Faça login novamente.");
+        socket.disconnect();
+      },tempoRestante)
+    }else{
+      socket.disconnect();
+    }
+  }
+
 });
 const PORT = Number(process.env.PORT) || 3000; 
 httpServer.listen(PORT, () => {

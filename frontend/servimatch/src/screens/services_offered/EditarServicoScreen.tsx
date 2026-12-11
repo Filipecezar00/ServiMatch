@@ -182,7 +182,8 @@ alignItems:"center",
 gap:theme.spacing.xs
 },
 textVoltar:{
-paddingVertical:theme.spacing.xs
+paddingVertical:theme.spacing.xs,
+color:theme.colors.textPrimary
 },
 header:{
 alignItems:"center",
