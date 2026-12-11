@@ -106,6 +106,10 @@ app.use(errorMiddleware);
 
 io.on("connection", async (socket) => {
 let usuarioId = socket.data.user.id;
+let ultimaMensagemTempo = 0;
+const MAX_MENSAGEM = 500
+const INTERVALO_MINIMO = 1000;
+
 adicionarConexao(usuarioId,socket.id); 
 console.log("Conexão registrada:",{
   usuarioId,
@@ -147,6 +151,20 @@ socket.on("read_message",async (payload:{conversaId:number,mensagemId:number})=>
 
  socket.on("send_message",async ({roomId,mensagem}:{roomId:number;mensagem:string})=>{
      try{
+      const agora = Date.now(); 
+      if(agora - ultimaMensagemTempo < INTERVALO_MINIMO){
+        return socket.emit("error_message","Você está enviando mensagens muito rápido. Aguarde um segundo.");
+      }
+      ultimaMensagemTempo = agora;
+
+      if(!mensagem || mensagem.trim().length === 0 ){
+        return socket.emit("error_message","A mensagem não pode estar vazia.");
+      }
+
+      if(mensagem.length>MAX_MENSAGEM){
+        return socket.emit("error_message",`A mensagem excede o limite de ${MAX_MENSAGEM} caracteres.`);
+      }
+
       let usuarioId = socket.data.user.id
       let mensagem_enviada = await inserirMensagem_service(roomId,usuarioId,mensagem);
       const participantes = await buscarParticipantesConversa_service(roomId); 
