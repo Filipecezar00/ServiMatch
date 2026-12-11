@@ -233,7 +233,7 @@ flex:1,
 backgroundColor:theme.colors.background
 },
 containerMensagem:{
-maxWidth:"80%", 
+maxWidth:"100%", 
 paddingHorizontal:theme.spacing.md, 
 paddingVertical:theme.spacing.sm,
 borderRadius:theme.borderRadius.lg,
