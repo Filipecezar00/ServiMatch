@@ -295,7 +295,7 @@ export function MinhasTrocas() {
             ? reviews
             : Array.isArray((reviews as any)?.reviews)
               ? (reviews as any).reviews
-              : [];
+              : []
           const minhaReview = listaDeReviews.find(
             (r: any) =>
               Number(r.exchange_id) === Number(item.id) &&
