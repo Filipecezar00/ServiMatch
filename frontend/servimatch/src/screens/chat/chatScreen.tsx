@@ -17,6 +17,7 @@ import { Mensagens,HistoricoMensagens,MensagemLidaPayload } from "../../types/ch
 import { useRoute,useNavigation } from "@react-navigation/native";
 import { useAppTheme } from "../../styles/theme/useAppTheme"; 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import {useGlobalAlert} from '../../components/GlobalAlert'
 export function ChatScreen(){
 const theme = useAppTheme();
 const styles = createStyles(theme);
@@ -28,6 +29,7 @@ const navigation = useNavigation();
 const queryClient= useQueryClient();
 const route = useRoute<any>();
 const conversa_id = route.params?.conversa_id
+const {showAlert} = useGlobalAlert();
 
 const [roomId,setIsRoomId] = useState<number|null>(conversa_id||null);
 
@@ -78,7 +80,18 @@ socket?.emit("join_room",{roomId})
 socket?.on("receive_message",handleNewMessage); 
 socket?.on("read_message",handleMensagemLida); 
 
+const handleErro = (msg:string) =>{
+    showAlert({
+        title:"Aviso",
+        message:msg,
+        type:"error"
+    });
+};
+
+socket?.on("error_message",handleErro);
+
 return()=>{
+socket?.off("error_message",handleErro);
 socket?.off("read_message",handleMensagemLida);
 socket?.off("receive_message");
 socket?.emit("leave_room",{roomId});
@@ -199,7 +212,10 @@ return (
     })}
     />
     <View style={styles.containerEnvio}>
-    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={[styles.campoMensagem, Platform.OS==='web'&& {outlineStyle:'none'} as any]} multiline/>
+    <TextInput value={isMensagens} placeholder="Digite sua mensagem..." placeholderTextColor={theme.colors.textSecondary} onChangeText={setIsMensagens} style={[styles.campoMensagem, Platform.OS==='web'&& {outlineStyle:'none'} as any]}
+     multiline
+     maxLength={500}
+     />
     <Pressable onPress={handleEnviarMensagem} disabled={!isMensagens.trim()} style={({pressed})=>[
         styles.btnEnviar, 
         pressed && styles.btnEnviarPressionado, 
