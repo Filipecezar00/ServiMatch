@@ -34,8 +34,8 @@ import {iniciarJobAlertaBaixaAvaliacao} from "./src/modules/notifications/workfl
 import {iniciarJobLembreteAvaliacao} from "./src/modules/notifications/workflow6/lembreteAvaliacaoPendente.js"
 
 const app = express();
+app.set('trust proxy',1);
 app.use(helmet());
-
 app.use((req,res,next)=>{
   console.log("ORIGIN RECEBIDA PELO EXPRESS:",req.headers.origin); 
   next(); 
@@ -64,10 +64,8 @@ const io: Server<
   }
   
   const cleanOrigin = origin.trim().replace(/\/$/,"");
-  console.log("[SOCKET DEBUG] origem limpa:",JSON.stringify(cleanOrigin));
 
   if(cleanOrigin.includes("servimatch") && cleanOrigin.endsWith(".vercel.app")){
-    console.log("[SOCKET DEBUG] origem vercel aceita!");
     return callback(null,true);
   }
 
