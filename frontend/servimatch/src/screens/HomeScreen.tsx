@@ -144,6 +144,11 @@ export function HomeScreen() {
           <View style={styles.headerContainer}>
             <Text style={styles.title}>ServiMatch</Text>
             <Text style={styles.subtitle}>Encontre o serviço certo para você</Text>
+            {Platform.OS === 'web' &&(
+              <Pressable onPress={()=>refetchServicos()} style={{cursor:'pointer'} as any}>
+                <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>    
+              </Pressable>
+            )}
           </View>
             <View style={styles.containerInput}>
             <TextInput

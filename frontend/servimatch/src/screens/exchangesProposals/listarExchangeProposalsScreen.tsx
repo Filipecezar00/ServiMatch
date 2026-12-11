@@ -73,6 +73,11 @@ export function MinhasPropostas() {
       <View style={styles.header}>
         <Text style={styles.title}>Minhas Propostas</Text>
         <Text style={styles.subtitle}>Acompanhe suas negociações</Text>
+        {Platform.OS === "web" && (
+          <Pressable onPress={()=>refetch()} style={{cursor:"pointer"} as any}>
+            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+          </Pressable>
+        )}
       </View>
       <View style={styles.containerAbas}>
        <Pressable onPress={() => setAbaAtiva("recebidas")} style={[styles.aba,abaAtiva==="recebidas" && styles.abaAtiva]} accessibilityRole="tab" accessibilityState={{selected:abaAtiva==="recebidas"}}>
