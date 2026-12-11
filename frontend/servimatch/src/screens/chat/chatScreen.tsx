@@ -233,7 +233,7 @@ flex:1,
 backgroundColor:theme.colors.background
 },
 containerMensagem:{
-maxWidth:"100%", 
+maxWidth:"75%", 
 paddingHorizontal:theme.spacing.md, 
 paddingVertical:theme.spacing.sm,
 borderRadius:theme.borderRadius.lg,
@@ -260,7 +260,8 @@ paddingVertical:theme.spacing.md,
 borderBottomWidth:1,
 borderBottomColor:theme.colors.surface,
 backgroundColor:theme.colors.surface,
-paddingTop:Platform.OS === "ios" ? 50 : theme.spacing.md
+paddingTop:Platform.OS === "ios" ? 50 : theme.spacing.md,
+width:'100%'
 },
 backButton:{
 padding:8,
@@ -314,7 +315,8 @@ paddingVertical:theme.spacing.sm,
 backgroundColor:theme.colors.surface,
 borderTopWidth:1,
 borderTopColor:theme.colors.border, 
-gap:theme.spacing.sm
+gap:theme.spacing.sm,
+width:"100%"
 }, 
 campoMensagem:{
 flex:1,
