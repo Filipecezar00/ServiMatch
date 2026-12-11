@@ -36,7 +36,7 @@ export async function cadastro(nome, email, senha) {
   const usuario = { id, nome, email };
 
   const token = jwt.sign({ id: usuario.id }, process.env.TOKEN_JWT, {
-    expiresIn: "1h",
+    expiresIn: "30s",
   });
 
   return { usuario, token };
@@ -65,7 +65,7 @@ export async function autenticar(email, senha) {
     id,
   };
   const token_jwt = jwt.sign(payload, process.env.TOKEN_JWT, {
-    expiresIn: "1h",
+    expiresIn: "30s",
   });
 
   return { token: token_jwt, usuario: { id, nome, email } };
