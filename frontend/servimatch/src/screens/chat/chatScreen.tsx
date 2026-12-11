@@ -192,6 +192,7 @@ return (
     style={{flex:1,backgroundColor:theme.colors.background}}
     onViewableItemsChanged={handleMensagensVisiveis}
     viewabilityConfig={viewabilityConfig}
+    contentContainerStyle={{padding:16}}
     ListEmptyComponent={
         <View style={styles.estadoCentralizado}>
           <Text style={styles.textoEstado}>Nenhuma mensagem ainda, mande um Oi!</Text>
@@ -242,8 +243,6 @@ marginVertical:theme.spacing.xs
 webContainer:{
 flex:1,
 width:'100%',
-maxWidth:900,
-alignSelf:'center',
 backgroundColor:theme.colors.background,
 ...(Platform.OS === 'web' && {
     borderLeftWidth:1,
