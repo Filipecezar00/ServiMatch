@@ -67,6 +67,11 @@ export function ChatList(){
         <View style={styles.header}>
           <Text style={styles.title}>Minhas Conversas</Text>
           <Text style={styles.subtitle}>Acompanhe suas mensagens</Text>
+          {Platform.OS==='web' && (
+            <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
+                <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+            </Pressable>
+          )}
         </View>
             <FlatList data={conversas || []} keyExtractor={(item)=>String(item?.id)} contentContainerStyle={styles.lista} renderItem={({item})=>(
                 <Pressable onPress={()=>navigation.navigate("Chat",{conversa_id:item.id})} style={({pressed})=>[

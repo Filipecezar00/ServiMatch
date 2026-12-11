@@ -260,6 +260,11 @@ export function MinhasTrocas() {
       <View style={styles.header}>
         <Text style={styles.title}>Historico de Trocas</Text>
         <Text style={styles.subTitle}>Todas trocas que você faz fica aqui!</Text>
+        {Platform.OS==="web"&&(
+          <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
+            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.textPrimary}/>  
+          </Pressable>          
+        )}
       </View>
 
       {isError && (
@@ -290,7 +295,7 @@ export function MinhasTrocas() {
             ? reviews
             : Array.isArray((reviews as any)?.reviews)
               ? (reviews as any).reviews
-              : [];
+              : []
           const minhaReview = listaDeReviews.find(
             (r: any) =>
               Number(r.exchange_id) === Number(item.id) &&

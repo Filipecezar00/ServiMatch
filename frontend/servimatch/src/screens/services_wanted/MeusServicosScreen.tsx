@@ -122,6 +122,11 @@ export function ListarServicosProcurados() {
       <View style={styles.containerHeader}>
         <Text style={styles.titleHeader}>Serviços Desejados</Text>
         <Text style={styles.descriptionHeader}>Seus serviços desejados ficam aqui!</Text>
+        {Platform.OS==='web'&&(
+          <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
+            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+          </Pressable>
+        )}
       </View>
 
       {isLoading ? (
