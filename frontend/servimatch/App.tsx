@@ -12,73 +12,6 @@ if(typeof globalThis !=="undefined" && typeof(globalThis as any).self ==="undefi
     (globalThis as any).self = globalThis
 }
 
-const linking: LinkingOptions<any> = {
-  prefixes:[
-     Linking.createURL('/'),
-    'https://servimatch.vercel.app',
-    'servimatch://'
-  ],
-  config:{
-    screens:{
-      Auth:{
-        screens:{
-          Login:'login',
-          Register:'register',
-        },
-      },
-      App:{
-        screens:{
-          HomeStack:{
-          screens:{
-            Home:'home',
-            DetalhesServico:'detalhes-servico/:id/:tipo',
-            Chat: 'home-chat/:conversa_id',
-          },
-        },
-        MeusServicosOffered:{
-          screens:{
-            ListarMeusServicos:'meus-servicos-oferecidos',
-            CriarServico: 'criar-servico',
-            EditarServico: 'editar-servico/:id',
-            Home: 'home-interna',
-          },
-        },
-        MeusServicosWanted: {
-            screens: {
-              ListarServicosProcurados: 'meus-servicos-desejados',
-              CriarServicoProcurado: 'criar-servico-desejado',
-              EditarServicoProcurado: 'editar-servico-desejado/:id',
-            },
-          },
-        ProposalStack: {
-            screens: {
-              MinhasPropostas: 'minhas-propostas',
-            },
-          },
-        ExchangesStack: {
-            screens: {
-              MinhasTrocas: 'minhas-trocas',
-            },
-          },
-         ProfileStack:{
-          screens:{
-            Profile:'perfil/:id?',
-            Chat: 'profile-chat/:conversa_id',
-            CriarServico: 'profile-criar-servico',
-           },
-         },
-         ChatStack:{
-          screens:{
-            ListarChat: 'conversas',
-            Chat: 'chat/:conversa_id',
-          },
-         },
-      },
-    },
-  },
-},
-};
-
 const queryClient = new QueryClient();
 
 function AppContent(){
@@ -87,7 +20,7 @@ function AppContent(){
 
   return(
 <View style={styles.container}>
-      <NavigationContainer linking={linking}>
+      <NavigationContainer>
         <RootNavigator/>
       </NavigationContainer>
   </View>
