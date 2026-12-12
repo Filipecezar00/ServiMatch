@@ -22,7 +22,13 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "output": "single"
+      "output": "single",
+      "name" : "ServiMatch - Conectando pessoas e serviços",
+      "shortName" : "ServiMatch",
+      "description":"Encontre o serviço certo para você ou ofereça suas habilidades na maior plataforma de trocas",
+      "themeColor":"#2298af",
+      "backgroundColor":"#1f2937",
+      "lang":"pt-BR"
     },
     "plugins": [
       "@react-native-community/datetimepicker",
