@@ -48,6 +48,7 @@ export function MeusServicos() {
     isError,
     error,
     refetch,
+    isFetching
   } = useQuery({
     queryKey: ["Meus-servicos"],
     queryFn: () => listaMeusServicos(),
@@ -121,8 +122,12 @@ export function MeusServicos() {
         <Text style={styles.titleHeader}>Serviços Oferecidos</Text>
         <Text style={styles.descriptionHeader}>Seus serviços oferecidos ficam aqui!</Text>
         {Platform.OS === "web" &&(
-          <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
-            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+          <Pressable onPress={()=>refetch()} disabled={isFetching} style={{cursor:isFetching ? 'default':'pointer'} as any}>
+            {isFetching ?(
+              <ActivityIndicator size="small" color={theme.colors.primary}/>
+            ):(
+              <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+            )}
           </Pressable>
         )}
       </View>

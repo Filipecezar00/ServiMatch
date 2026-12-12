@@ -50,6 +50,7 @@ export function ListarServicosProcurados() {
     isLoading,
     error,
     refetch,
+    isFetching,
   } = useQuery({
     queryKey: ["listarServicosProcurados"],
     queryFn: () => listarServicoWanted(),
@@ -123,8 +124,12 @@ export function ListarServicosProcurados() {
         <Text style={styles.titleHeader}>Serviços Desejados</Text>
         <Text style={styles.descriptionHeader}>Seus serviços desejados ficam aqui!</Text>
         {Platform.OS==='web'&&(
-          <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
-            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+          <Pressable onPress={()=>refetch()} style={{cursor:isFetching ? 'default' : 'pointer'} as any} disabled={isFetching}>
+            {isFetching ? (
+              <ActivityIndicator size="small" color={theme.colors.primary}/>
+            ):(
+              <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+            )}
           </Pressable>
         )}
       </View>

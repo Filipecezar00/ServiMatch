@@ -261,8 +261,12 @@ export function MinhasTrocas() {
         <Text style={styles.title}>Historico de Trocas</Text>
         <Text style={styles.subTitle}>Todas trocas que você faz fica aqui!</Text>
         {Platform.OS==="web"&&(
-          <Pressable onPress={()=>refetch()} style={{cursor:'pointer'} as any}>
+          <Pressable onPress={()=>refetch()} style={{cursor:isFetching ? 'default':'pointer'} as any}>
+            {isFetching ? (
+            <ActivityIndicator size="small" color={theme.colors.textPrimary}/>
+            ):(
             <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.textPrimary}/>  
+            )}
           </Pressable>          
         )}
       </View>
