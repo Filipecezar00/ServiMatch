@@ -74,9 +74,19 @@ export function MinhasPropostas() {
         <Text style={styles.title}>Minhas Propostas</Text>
         <Text style={styles.subtitle}>Acompanhe suas negociações</Text>
         {Platform.OS === "web" && (
-          <Pressable onPress={()=>refetch()} style={{cursor:"pointer"} as any}>
-            <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
-          </Pressable>
+          <Pressable onPress={()=>{
+            if(abaAtiva==="recebidas"){
+              refetch();
+            }else{
+              refetchPropostasEnviadas();
+            }
+          }} disabled={isFetching || isFetchingPropostasEnviadas} style={{cursor:(isFetching || isFetchingPropostasEnviadas) ? 'default' : 'pointer'} as any}>
+             {(isFetching || isFetchingPropostasEnviadas) ? (
+              <ActivityIndicator size="small" color={theme.colors.primary}/>
+             ):(
+              <MaterialCommunityIcons name="refresh" size={20} color={theme.colors.primary}/>
+             )}
+            </Pressable>
         )}
       </View>
       <View style={styles.containerAbas}>
