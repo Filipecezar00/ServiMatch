@@ -15,12 +15,15 @@ if(typeof globalThis !=="undefined" && typeof(globalThis as any).self ==="undefi
 const queryClient = new QueryClient();
 
 function AppContent(){
-  const token = useAuthStore((state)=>state.token);
-  const isLoggedIn = !!token;
-
   return(
 <View style={styles.container}>
-      <NavigationContainer documentTitle={{enabled:false}}>
+      <NavigationContainer documentTitle={{
+        formatter:(options,route)=>{
+        const tituloTela = options?.title ?? route?.name
+        return tituloTela ? `${tituloTela} | ServiMatch`: 'ServiMatch'
+      }
+    }}
+    >
         <RootNavigator/>
       </NavigationContainer>
   </View>
