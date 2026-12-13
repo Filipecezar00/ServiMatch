@@ -219,28 +219,28 @@ O pipeline de CI no GitHub Actions executa automaticamente: npm ci, npm test e n
 
 ## Imagens do Sistema
 
-TELA DE LOGIN
+## TELA DE LOGIN
 <img width="799" height="632" alt="image" src="https://github.com/user-attachments/assets/7ada287a-4fec-4877-b214-a9470e25bf80" />
 
-TELA HOME
+## TELA HOME
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/2ed89915-cb9e-4ab2-b30b-7a4205f41074" />
 
-TELA DE MINHAS TROCAS
+## TELA DE MINHAS TROCAS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/a8ada989-34ec-4e24-b8fe-ba6e6798b848" />
 
-TELA DE MINHAS PROPOSTAS
+## TELA DE MINHAS PROPOSTAS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/dd828d05-afa1-4daf-94cd-825d4b180468" />
 
-TELA DE CHAT DE CONVERSAS
+## TELA DE CHAT DE CONVERSAS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/91f08ed4-8a5d-43d6-8563-dfa2aad8e895" />
 
-TELA DE LISTA DE CONVERSAS
+## TELA DE LISTA DE CONVERSAS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/7087338d-3bdc-4fac-b633-6e51ad63b36f" />
 
-TELA DE SERVIÇOS OFERECIDOS
+## TELA DE SERVIÇOS OFERECIDOS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/5feeb5cb-078d-4fd4-a3c2-e8f6c4455b41" />
 
-TELA DE SERVIÇOS DESEJADOS
+## TELA DE SERVIÇOS DESEJADOS
 <img width="1357" height="643" alt="image" src="https://github.com/user-attachments/assets/c8790e85-e150-4af3-a68e-901039c3bd3f" />
 
 
