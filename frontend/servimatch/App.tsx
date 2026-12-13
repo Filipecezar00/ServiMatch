@@ -20,7 +20,7 @@ function AppContent(){
 
   return(
 <View style={styles.container}>
-      <NavigationContainer>
+      <NavigationContainer documentTitle={{enabled:false}}>
         <RootNavigator/>
       </NavigationContainer>
   </View>
