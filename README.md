@@ -173,6 +173,7 @@ Para rodar em modo de produção (simulando o Render), execute:
 npm run build
 npm start
 
+```
 ### 3. Frontend
 ```bash
 cd frontend/servimatch
@@ -187,6 +188,7 @@ npx expo start --web
 # Ou rode no celular (via Expo Go)
 npx expo start --tunnel
 
+```
 ## Testes
 
 O backend possui testes automatizados cobrindo as regras de negócio críticas.
@@ -205,7 +207,7 @@ Cobertura atual:
     Sistema de avaliações
 
 O pipeline de CI no GitHub Actions executa automaticamente: npm ci, npm test e npm run build.
-
+```
 ## Deploy
 
 | Serviço | Plataforma | URL |
